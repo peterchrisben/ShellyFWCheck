@@ -188,7 +188,10 @@
             "Open Symcon instance": "Symcon-Instanz öffnen",
             "Open instance %d": "Instanz %d öffnen",
             "No Symcon instance linked": "Keine Symcon-Instanz verknüpft",
-            "Tick the \"Select\" column, then press the matching button above. Scheduled battery devices (blue) keep their tick – unticking cancels the scheduled update right away. A click on the IP address opens the web interface of the device. Some updates run in several steps and then take a few minutes. A click on a name sets the button \"Open Symcon instance\" to the instance linked to that device.": "Haken in der Spalte „Auswahl“ setzen, dann oben den passenden Knopf drücken. Vorgemerkte Batteriegeräte (blau) behalten ihren Haken – herausnehmen hebt die Vormerkung sofort auf. Ein Klick auf die IP-Adresse öffnet die Weboberfläche des Geräts. Manche Updates laufen in mehreren Schritten und dauern dann einige Minuten. Ein Klick auf einen Namen stellt den Knopf „Symcon-Instanz öffnen“ auf die mit dem Gerät verknüpfte Instanz."
+            "Tick the \"Select\" column, then press the matching button above. Scheduled battery devices (blue) keep their tick – unticking cancels the scheduled update right away. A click on the IP address opens the web interface of the device. Some updates run in several steps and then take a few minutes. A click on a name sets the button \"Open Symcon instance\" to the instance linked to that device.": "Haken in der Spalte „Auswahl“ setzen, dann oben den passenden Knopf drücken. Vorgemerkte Batteriegeräte (blau) behalten ihren Haken – herausnehmen hebt die Vormerkung sofort auf. Ein Klick auf die IP-Adresse öffnet die Weboberfläche des Geräts. Manche Updates laufen in mehreren Schritten und dauern dann einige Minuten. Ein Klick auf einen Namen stellt den Knopf „Symcon-Instanz öffnen“ auf die mit dem Gerät verknüpfte Instanz.",
+            "yes": "ja",
+            "none": "keins",
+            "%d without password": "%d ohne Passwort"
         }
     }
 }

@@ -2,6 +2,15 @@
 
 ## Version 1.0
 
+### Build 33 (01.12.2026)
+
+#### Neu
+- Übersicht: Spalte **„Passwort“** zeigt, ob die Weboberfläche eines Geräts mit Passwort geschützt ist („ja“ / „keins“); die Kopfzeile nennt die Anzahl der Geräte ohne Passwort (Forum, Bruno05). Gelesen wird das bei jeder Prüfung ohnehin (`auth_en`).
+- `SFW_GetDevices` liefert zusätzlich `password` (true / false, null = noch unbekannt).
+
+#### Dokumentation
+- README: wie das Modul das Passwort speichert und überträgt.
+
 ### Build 32 (26.11.2026)
 
 #### Neu

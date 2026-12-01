@@ -4,7 +4,7 @@
 
 Firmware-Übersicht und Updates für Shelly-Geräte in Symcon: **eine Instanz zeigt für alle Shellys die installierte und die verfügbare Firmware** und startet Updates auf Knopfdruck – einzeln, für eine Auswahl oder für alle. Alles läuft lokal über die Geräte selbst, ohne Shelly-App und ohne Cloud-Konto.
 
-Aktuelle Version: 1.0 (Build 32)
+Aktuelle Version: 1.0 (Build 33)
 
 **Prüfen verändert nichts. Updates starten nur auf Knopfdruck mit Rückfrage, nie automatisch.**
 
@@ -61,6 +61,10 @@ Nach dem Start eines Updates fragt das Modul jede Minute nach, bis das Gerät di
 
 Ein Klick auf die **IP-Adresse** in der Übersicht öffnet die Weboberfläche des Geräts in einem neuen Fenster.
 
+Die Spalte **Passwort** zeigt, ob die Weboberfläche des Geräts mit einem Passwort geschützt ist („ja“ / „keins“) – so fallen ungeschützte Geräte sofort auf; die Kopfzeile nennt die Anzahl („3 ohne Passwort“). Das Passwort setzt man in der Weboberfläche des Shelly unter Settings → Authentication. Leer bleibt die Spalte, solange das Gerät noch nie geantwortet hat.
+
+**Zum Passwort im Modul:** Es wird wie jede Einstellung eines Moduls in der Konfiguration von Symcon gespeichert (das Passwortfeld blendet es nur aus) – Server und Backups von Symcon sollten also geschützt sein. Übertragen wird es nie im Klartext: Das Modul meldet sich per Digest-Anmeldung (SHA-256) an. Ins Debug oder Log schreibt es das Passwort nicht.
+
 Die Spalte **Auto-Update** zeigt, ob im Gerät selbst das automatische Update eingeschaltet ist (Aus / Stable / Beta). Das ist ein Zeitplan im Gerät; ist er an, aktualisiert sich das Gerät von selbst, unabhängig von diesem Modul.
 
 Umstellen: Haken bei den Geräten setzen und in der Zeile „Auto-Update im Gerät für die Ausgewählten“ **Aus** oder **Stable (täglich 0 Uhr)** drücken. Das Modul entfernt dabei alle bisherigen Update-Zeitpläne des Geräts (auch abgeschaltete Reste) und legt bei „Stable“ genau einen neuen an, im selben Aufbau wie die Shelly-Weboberfläche. Andere Zeitpläne (z. B. Schaltzeiten) bleiben unberührt. Beta lässt sich nur per Skript einschalten.
@@ -96,7 +100,7 @@ SFW_UpdateSelected($id, '["192.168.1.50","192.168.1.51"]'); // Updates für mehr
 SFW_UpdateAll($id);                     // alle verfügbaren Updates nacheinander starten, liefert die Anzahl
 SFW_Discover($id);                      // Gerätesuche (trägt nur ins offene Formular ein)
 SFW_SetAutoUpdate($id, '["192.168.1.50"]', 'stable'); // Auto-Update im Gerät: 'off', 'stable' oder 'beta'
-SFW_GetDevices($id);                    // Stand aller Geräte als JSON (name = angezeigter Name, deviceName = Name im Gerät, instance = verknüpfte Instanz)
+SFW_GetDevices($id);                    // Stand aller Geräte als JSON (name = angezeigter Name, deviceName = Name im Gerät, instance = verknüpfte Instanz, password = Weboberfläche mit Passwort geschützt)
 SFW_GetHistory($id);                    // Update-Verlauf als JSON (neueste zuerst); by: module, chain (Folge-Update), external (nicht über das Modul)
 ```
 

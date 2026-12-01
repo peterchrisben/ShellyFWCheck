@@ -4,7 +4,7 @@
 
 Firmware overview and updates for Shelly devices in Symcon: **one instance shows the installed and the available firmware of all your Shellys** and starts updates at the push of a button – for a single device, a selection or all of them. Everything runs locally via the devices themselves, without the Shelly app and without a cloud account.
 
-Current version: 1.0 (Build 32)
+Current version: 1.0 (Build 33)
 
 **Checking changes nothing. Updates only start when you press a button and confirm, never on their own.**
 
@@ -61,6 +61,10 @@ After an update has been started, the module asks every minute until the device 
 
 A click on the **IP address** in the overview opens the web interface of the device in a new window.
 
+The column **Password** shows whether the web interface of the device is protected by a password ("yes" / "none") – so unprotected devices stand out at once; the header line shows the number ("3 without password"). The password is set in the web interface of the Shelly under Settings → Authentication. The column stays empty as long as the device has never answered.
+
+**About the password in the module:** like every module setting it is stored in the configuration of Symcon (the password field only hides it) – so the Symcon server and its backups should be protected. It is never transmitted in plain text: the module logs in with digest authentication (SHA-256). It does not write the password to the debug output or the log.
+
 The column **Auto update** shows whether automatic updating is switched on in the device itself (Off / Stable / Beta). This is a schedule inside the device; if it is on, the device updates itself, independently of this module.
 
 To change it: tick the devices and press **Off** or **Stable (daily at midnight)** in the row "Auto update in the device for the selected ones". The module removes all existing update schedules of the device (including disabled leftovers) and, for "Stable", creates exactly one new schedule with the same structure the Shelly web interface uses. Other schedules (e.g. switching times) are not touched. Beta can only be switched on by script.
@@ -98,7 +102,7 @@ SFW_UpdateSelected($id, '["192.168.1.50","192.168.1.51"]'); // start updates for
 SFW_UpdateAll($id);                     // start all available updates one after another, returns the number
 SFW_Discover($id);                      // device search (only fills the open form)
 SFW_SetAutoUpdate($id, '["192.168.1.50"]', 'stable'); // auto update in the device: 'off', 'stable' or 'beta'
-SFW_GetDevices($id);                    // state of all devices as JSON (name = shown name, deviceName = name in the device, instance = linked instance)
+SFW_GetDevices($id);                    // state of all devices as JSON (name = shown name, deviceName = name in the device, instance = linked instance, password = web interface protected by a password)
 SFW_GetHistory($id);                    // update history as JSON (newest first); by: module, chain (follow-up update), external (not via the module)
 ```
 

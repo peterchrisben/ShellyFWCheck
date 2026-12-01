@@ -357,6 +357,12 @@
                     "add": ""
                 },
                 {
+                    "caption": "Password",
+                    "name": "Auth",
+                    "width": "90px",
+                    "add": ""
+                },
+                {
                     "caption": "Status",
                     "name": "State",
                     "width": "auto",

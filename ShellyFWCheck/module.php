@@ -1130,6 +1130,7 @@ class ShellyFWCheck extends IPSModule
                 'pending'   => $e['pending'],
                 'autoUpdate' => $e['auto'] === '' ? 'unknown' : $e['auto'],
                 'autoUpdateSchedule' => $e['auto_spec'],
+                'password'  => $this->AuthKnown($e) ? $e['auth'] : null,   // Weboberfläche mit Passwort geschützt (null = noch unbekannt)
                 'status'    => $this->StateText($e)
             ];
         }
@@ -2035,6 +2036,7 @@ class ShellyFWCheck extends IPSModule
                 'Installed' => $e['ver'],
                 'Available' => $e['avail'],
                 'Auto'      => $this->AutoText($e),
+                'Auth'      => $this->AuthText($e),
                 'State'     => $this->StateText($e),
                 'rowColor'  => $colors[$this->StateKind($e)]
             ];
@@ -2042,15 +2044,29 @@ class ShellyFWCheck extends IPSModule
         return $list;
     }
 
+    /** Passwortschutz der Weboberfläche (auth_en aus /shelly, bei jeder Prüfung gelesen); leer, solange das Gerät noch nie geantwortet hat. */
+    private function AuthKnown(array $e): bool
+    {
+        return $e['id'] !== '' && $e['gen'] >= 2;
+    }
+
+    private function AuthText(array $e): string
+    {
+        return !$this->AuthKnown($e) ? '' : ($e['auth'] ? $this->T('yes') : $this->T('none'));
+    }
+
     private function Counts(): array
     {
         $state = $this->ReadState();
-        $c = ['total' => 0, 'updates' => 0, 'offline' => 0, 'running' => 0, 'ok' => 0, 'sleeping' => 0, 'names' => []];
+        $c = ['total' => 0, 'updates' => 0, 'offline' => 0, 'running' => 0, 'ok' => 0, 'sleeping' => 0, 'noauth' => 0, 'names' => []];
         foreach ($this->ActiveRows() as $row) {
             $c['total']++;
             $e = $state[$this->HostKey($row['Host'])] ?? null;
             if ($e === null) {
                 continue;
+            }
+            if ($this->AuthKnown($e) && !$e['auth']) {
+                $c['noauth']++;
             }
             if ($e['upd_start'] > 0) {
                 $c['running']++;
@@ -2094,6 +2110,9 @@ class ShellyFWCheck extends IPSModule
         }
         if ($c['offline'] > 0) {
             $parts[] = $this->T('%d not reachable', $c['offline']);
+        }
+        if ($c['noauth'] > 0) {
+            $parts[] = $this->T('%d without password', $c['noauth']);
         }
         $parts[] = $this->T('last check %s', date('d.m. H:i', $last));
         return implode('  ·  ', $parts);
