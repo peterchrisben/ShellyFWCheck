@@ -40,6 +40,8 @@ class ShellyFWCheck extends IPSModule
         $this->RegisterAttributeString('History', '[]');
 
         $this->RegisterAttributeString('State', '{}');
+        // Name nur im Modul und verknüpfte Symcon-Instanz je Gerät (Dialog „Name & Instanz“) – gilt sofort, ohne „Änderungen übernehmen“
+        $this->RegisterAttributeString('Names', '{}');
         $this->RegisterAttributeInteger('LastCheck', 0);
 
         $this->RegisterTimer('Check', 0, 'IPS_RequestAction($_IPS[\'TARGET\'], \'TimerCheck\', \'\');');
@@ -76,32 +78,8 @@ class ShellyFWCheck extends IPSModule
             $this->EnableAction('Command');
         }
 
-        // Fremde Objekte als Referenz anmelden (Symcon warnt dann, bevor sie gelöscht werden):
-        // gewählte Visualisierung, verknüpfte Instanzen und die Wach-Signale der Batteriegeräte
-        $visu = $this->ReadPropertyInteger('NotifyVisu');
-        $wanted = $visu >= 10000 ? [$visu] : [];
-        $wake = [];
-        foreach ($this->DeviceRows() as $row) {
-            if ($row['Instance'] >= 10000) {
-                $wanted[] = $row['Instance'];   // verknüpfte Symcon-Instanz (nur der Name wird gelesen)
-            }
-            if ($row['Active'] && $row['Battery'] && $row['WakeVar'] >= 10000) {
-                $wanted[] = $row['WakeVar'];
-                $wake[] = $row['WakeVar'];
-            }
-        }
-        $wanted = array_values(array_unique($wanted));
-        $known = $this->GetReferenceList();
-        foreach ($known as $ref) {
-            if (!in_array($ref, $wanted, true)) {
-                $this->UnregisterReference($ref);
-            }
-        }
-        foreach ($wanted as $ref) {
-            if (!in_array($ref, $known, true)) {
-                $this->RegisterReference($ref);
-            }
-        }
+        $this->MigrateNames();
+        $wake = $this->SyncReferences();
         // Wach-Signal: wird die Variable aktualisiert, ist das Batteriegerät gerade wach
         foreach ($this->GetMessageList() as $sender => $messages) {
             if (in_array(VM_UPDATE, $messages, true) && !in_array((int) $sender, $wake, true)) {
@@ -270,8 +248,10 @@ class ShellyFWCheck extends IPSModule
             case 'Discover':
                 $this->Discover();
                 break;
-            case 'PickRow':
-                $this->PickRow((string) $Value);
+            case 'NamesInstPick':
+                $inst = (int) $Value;
+                $this->UpdateFormField('NamesOpen', 'objectID', $inst >= 10000 && IPS_InstanceExists($inst) ? $inst : 0);
+                $this->UpdateFormField('NamesOpen', 'enabled', $inst >= 10000 && IPS_InstanceExists($inst));
                 break;
             case 'NamesStart':
                 $this->NamesStart((string) $Value);
@@ -304,7 +284,8 @@ class ShellyFWCheck extends IPSModule
             'PanelUpdates'  => ['caption' => $this->ReadPropertyBoolean('ContinueUpdates') ? $this->T('Updates (follow-up updates on)') : $this->T('Updates (follow-up updates off)')],
             'PanelPassword' => ['expanded' => $noSetup,
                 'caption' => $this->ReadPropertyString('MasterPassword') !== '' ? $this->T('Password (master password set)') : $this->T('Password')],
-            'BuildInfo'     => ['caption' => $this->BuildText()]
+            'BuildInfo'     => ['caption' => $this->BuildText()],
+            'Result'        => ['caption' => $this->TakePendingResult()]
         ];
         $this->FillForm($form['elements'], $fill);
         $this->FillForm($form['actions'], $fill);
@@ -467,7 +448,7 @@ class ShellyFWCheck extends IPSModule
             $this->ShowResult($this->T('Nothing selected – tick the "Select" column in the overview.'));
             return;
         }
-        $this->SetBuffer('NamesQueue', json_encode(['keys' => $keys, 'pos' => 0, 'n' => ['written' => 0, 'scheduled' => 0, 'renamed' => 0, 'skipped' => 0]]));
+        $this->SetBuffer('NamesQueue', json_encode(['keys' => $keys, 'pos' => 0, 'n' => ['written' => 0, 'scheduled' => 0, 'renamed' => 0, 'saved' => 0, 'skipped' => 0]]));
         $this->UpdateFormField('NamesResult', 'caption', '');
         $this->NamesShow();
         $this->UpdateFormField('NamesPopup', 'visible', true);
@@ -497,48 +478,44 @@ class ShellyFWCheck extends IPSModule
         return null;
     }
 
-    /** Fenster mit dem aktuellen Gerät füllen – oder nach dem letzten die Zusammenfassung zeigen. */
+    /** Dialog „Name & Instanz“ mit dem aktuellen Gerät füllen – nach dem letzten: Formular neu laden, Zusammenfassung oben. */
     private function NamesShow(): void
     {
         $q = $this->NamesQueue();
         $c = $this->NamesCurrent($q);
-        $active = $c !== null;
-        foreach (['NamesNew', 'NamesToDevice', 'NamesButtons'] as $field) {
-            $this->UpdateFormField($field, 'visible', $active);
-        }
-        if (!$active) {
-            $n = $q['n'] + ['written' => 0, 'scheduled' => 0, 'renamed' => 0, 'skipped' => 0];
-            $this->UpdateFormField('NamesToInstance', 'visible', false);
-            $this->UpdateFormField('NamesHead', 'caption', $this->T('Done'));
-            $this->UpdateFormField('NamesDevice', 'caption', $this->T('%d written into the Shellys, %d scheduled for wake-up, %d Symcon instance(s) renamed, %d skipped.',
-                $n['written'], $n['scheduled'], $n['renamed'], $n['skipped']));
-            $this->UpdateFormField('NamesInfo', 'caption', '');
+        if ($c === null) {
+            $n = ($q['n'] ?? []) + ['written' => 0, 'scheduled' => 0, 'renamed' => 0, 'saved' => 0, 'skipped' => 0];
+            $this->SetBuffer('NamesQueue', '');
+            $this->SetBuffer('PendingResult', $this->T('Names: %d written into the Shellys, %d scheduled for wake-up, %d saved in the module, %d Symcon instance(s) renamed.',
+                $n['written'], $n['scheduled'], $n['saved'], $n['renamed']));
+            $this->ReloadForm();   // Dialog zu, Übersicht und „Geräte verwalten“ mit den neuen Namen
             return;
         }
         $e = $c['e'];
-        $instName = $c['inst'] > 0 ? IPS_GetName($c['inst']) : '';
-        $suggest = $c['row']['OwnName'] !== '' ? $c['row']['OwnName'] : ($instName !== '' ? $instName : $c['dev']);
-        $info = $this->T('Name in the device: %s', $c['dev'] !== '' ? $c['dev'] : '–') . '  ·  '
-            . ($c['inst'] > 0 ? $this->T('Symcon instance: %s', $instName) : $this->T('no linked Symcon instance'));
-        if ($e['name_pending'] !== '') {
-            $info .= '  ·  ' . $this->T('scheduled: %s', $e['name_pending']);
-        }
-        $this->UpdateFormField('NamesHead', 'caption', $this->T('Device %d of %d', $q['pos'] + 1, count($q['keys'])));
-        $this->UpdateFormField('NamesDevice', 'caption', ($e['name'] !== '' ? $e['name'] : $c['row']['Host']) . '  ·  ' . $c['row']['Host']);
-        $this->UpdateFormField('NamesInfo', 'caption', $info);
-        $this->UpdateFormField('NamesNew', 'value', $suggest);
-        // In den Shelly: wach → schreiben, Batteriegerät schläft → vormerken, sonst nicht möglich
+        $count = count($q['keys']);
         $reachable = $e['id'] !== '' && $e['gen'] >= 2 && $e['online'] && $e['err'] !== 'sleep';
         $canDevice = $reachable || $c['asleep'];
-        $this->UpdateFormField('NamesToDevice', 'caption', $c['asleep'] ? $this->T('Schedule for the Shelly (asleep)')
-            : ($reachable ? $this->T('Write into the Shelly') : $this->T('Write into the Shelly (not reachable)')));
-        $this->UpdateFormField('NamesToDevice', 'enabled', $canDevice);
-        $this->UpdateFormField('NamesToDevice', 'value', $canDevice && $suggest !== '' && ($suggest !== $c['dev'] || $e['name_pending'] !== ''));
-        $this->UpdateFormField('NamesToInstance', 'visible', $c['inst'] > 0);
-        $this->UpdateFormField('NamesToInstance', 'value', $c['inst'] > 0 && $suggest !== '' && $suggest !== $instName);
+        $hint = '';
+        if ($c['asleep']) {
+            $hint = $this->T('Asleep – a changed name is written into the Shelly on wake-up.');
+        } elseif (!$reachable) {
+            $hint = $this->T('Not reachable – the name in the Shelly cannot be changed right now.');
+        }
+        $this->UpdateFormField('NamesHead', 'caption', $count > 1 ? $this->T('Device %d of %d', $q['pos'] + 1, $count) : '');
+        $this->UpdateFormField('NamesDevice', 'caption', implode('  ·  ', array_filter([$e['id'] !== '' ? $e['id'] : $e['name'], $c['row']['Host'], $e['model']])));
+        $this->UpdateFormField('NamesShelly', 'value', $e['name_pending'] !== '' ? $e['name_pending'] : $c['dev']);
+        $this->UpdateFormField('NamesShelly', 'enabled', $canDevice);
+        $this->UpdateFormField('NamesShellyHint', 'caption', $hint);
+        $this->UpdateFormField('NamesOwn', 'value', $c['row']['OwnName']);
+        $this->UpdateFormField('NamesInst', 'value', $c['inst']);
+        $this->UpdateFormField('NamesOpen', 'objectID', $c['inst']);
+        $this->UpdateFormField('NamesOpen', 'enabled', $c['inst'] > 0);
+        $this->UpdateFormField('NamesRename', 'value', false);
+        $this->UpdateFormField('NamesNextButton', 'caption', $q['pos'] + 1 < $count ? $this->T('Apply and next') : $this->T('Apply'));
+        $this->UpdateFormField('NamesSkipButton', 'caption', $q['pos'] + 1 < $count ? $this->T('Skip') : $this->T('Cancel'));
     }
 
-    /** „Übernehmen und weiter“: Name ins Gerät (oder vormerken) und/oder Instanz umbenennen, dann nächstes Gerät. */
+    /** „Übernehmen“: Name im Shelly (schreiben oder vormerken), Name nur im Modul, Instanz-Verknüpfung, ggf. Instanz umbenennen. */
     private function NamesNext(array $v): void
     {
         $q = $this->NamesQueue();
@@ -547,57 +524,68 @@ class ShellyFWCheck extends IPSModule
             $this->NamesShow();
             return;
         }
-        $name = trim((string) ($v['name'] ?? ''));
-        $toDevice = (bool) ($v['dev'] ?? false);
-        $toInstance = (bool) ($v['inst'] ?? false) && $c['inst'] > 0;
-        if ($name === '' && ($toDevice || $toInstance)) {
-            $this->UpdateFormField('NamesResult', 'caption', $this->T('Please enter a name.'));
-            return;
-        }
-        $shown = $c['dev'] !== '' ? $c['dev'] : ($c['e']['name'] !== '' ? $c['e']['name'] : $c['row']['Host']);
+        $shelly = trim((string) ($v['shelly'] ?? ''));
+        $own = trim((string) ($v['own'] ?? ''));
+        $inst = (int) ($v['inst'] ?? 0);
+        $inst = $inst >= 10000 && IPS_InstanceExists($inst) ? $inst : 0;
+        $rename = (bool) ($v['rename'] ?? false);
+        $label = $c['dev'] !== '' ? $c['dev'] : ($c['e']['name'] !== '' ? $c['e']['name'] : $c['row']['Host']);
         $done = [];
         $state = $this->ReadState();
         $orig = $state;
         $e = $state[$c['k']] ?? $this->EmptyEntry();
-        if ($toDevice && $c['asleep']) {
-            $e['name_pending'] = $name;   // wird beim Aufwachen geschrieben
-            $q['n']['scheduled']++;
-            $done[] = $this->T('scheduled for wake-up');
-        } elseif ($toDevice) {
-            $res = $this->RpcBatch([$c['k'] => ['host' => $c['row']['Host'], 'timeout' => 10, 'password' => $this->PasswordFor($c['row']), 'auth' => $e['auth'],
-                'method' => 'Sys.SetConfig', 'params' => ['config' => ['device' => ['name' => $name]]]]])[$c['k']] ?? ['ok' => false, 'err' => 'offline', 'msg' => ''];
-            if ($res['ok']) {
-                $e['devname'] = $name;
+        $reachable = $e['id'] !== '' && $e['gen'] >= 2 && $e['online'] && $e['err'] !== 'sleep';
+        // 1. Name im Shelly
+        if ($c['asleep']) {
+            if ($shelly !== '' && $shelly !== $c['dev']) {
+                $e['name_pending'] = $shelly;
+                $q['n']['scheduled']++;
+                $done[] = $this->T('"%s" scheduled for wake-up', $shelly);
+            } elseif ($e['name_pending'] !== '') {
                 $e['name_pending'] = '';
+                $done[] = $this->T('scheduled name cancelled');
+            }
+        } elseif ($reachable && $shelly !== '' && $shelly !== $c['dev']) {
+            $res = $this->RpcBatch([$c['k'] => ['host' => $c['row']['Host'], 'timeout' => 10, 'password' => $this->PasswordFor($c['row']), 'auth' => $e['auth'],
+                'method' => 'Sys.SetConfig', 'params' => ['config' => ['device' => ['name' => $shelly]]]]])[$c['k']] ?? ['ok' => false, 'err' => 'offline', 'msg' => ''];
+            if ($res['ok']) {
+                $e['devname'] = $shelly;
                 $q['n']['written']++;
-                $done[] = $this->T('written into the Shelly');
+                $done[] = $this->T('"%s" written into the Shelly', $shelly);
             } else {
                 $done[] = $this->T('not written – %s', $this->ErrorText($res));
             }
-        } elseif ($e['name_pending'] !== '') {
-            $e['name_pending'] = '';   // Haken entfernt: Vormerkung aufheben
-            $done[] = $this->T('scheduled name cancelled');
         }
-        if ($toInstance && IPS_GetName($c['inst']) !== $name) {
-            IPS_SetName($c['inst'], $name);
+        // 2. Name nur im Modul und Instanz – gilt sofort
+        if ($own !== $c['row']['OwnName'] || $inst !== $c['inst']) {
+            $this->StoreNameData($c['k'], $e['id'], $own, $inst);
+            $this->SyncReferences();
+            $q['n']['saved']++;
+            $done[] = $this->T('saved in the module');
+        }
+        // 3. Instanz umbenennen (nur auf Wunsch)
+        $row = ['OwnName' => $own, 'Instance' => $inst] + $c['row'];
+        $target = $own !== '' ? $own : ($shelly !== '' ? $shelly : $c['dev']);
+        if ($rename && $inst > 0 && $target !== '' && IPS_GetName($inst) !== $target) {
+            IPS_SetName($inst, $target);
             $q['n']['renamed']++;
-            $done[] = $this->T('Symcon instance renamed');
+            $done[] = $this->T('Symcon instance renamed to "%s"', $target);
         }
-        $e['name'] = $this->ShownName($c['row'], $e['devname']);
+        $e['name'] = $this->ShownName($row, $e['devname']);
         $state[$c['k']] = $e;
         $this->SaveState($orig, $state);
         if (count($done) === 0) {
             $q['n']['skipped']++;
             $done[] = $this->T('nothing changed');
         }
-        $text = $shown . ' → ' . $name . ': ' . implode(', ', $done);
+        $text = $label . ': ' . implode(', ', $done);
         $this->LogMessage($text, KL_NOTIFY);
         $this->SendDebug('Namen', $text, 0);
         $q['pos']++;
         $this->SetBuffer('NamesQueue', json_encode($q));
         $this->UpdateFormField('NamesResult', 'caption', $text);
-        $this->NamesShow();
         $this->RefreshForm();
+        $this->NamesShow();
     }
 
     /** „Überspringen“: nächstes Gerät. */
@@ -614,18 +602,12 @@ class ShellyFWCheck extends IPSModule
         $this->NamesShow();
     }
 
-    /** Zeile der Übersicht angeklickt: Knopf „Instanz öffnen“ auf die verknüpfte Symcon-Instanz stellen. */
-    private function PickRow(string $host): void
+    /** Ergebnis, das nach dem Neuladen des Formulars oben stehen soll (z. B. nach „Name & Instanz“) – einmalig. */
+    private function TakePendingResult(): string
     {
-        $inst = 0;
-        foreach ($this->DeviceRows() as $row) {
-            if ($this->HostKey($row['Host']) === $this->HostKey($host)) {
-                $inst = $row['Instance'] >= 10000 && IPS_InstanceExists($row['Instance']) ? $row['Instance'] : 0;
-            }
-        }
-        $this->UpdateFormField('OpenInstance', 'objectID', $inst);
-        $this->UpdateFormField('OpenInstance', 'enabled', $inst > 0);
-        $this->UpdateFormField('OpenInstance', 'caption', $inst > 0 ? $this->T('Open instance %d', $inst) : $this->T('No Symcon instance linked'));
+        $text = $this->GetBuffer('PendingResult');
+        $this->SetBuffer('PendingResult', '');
+        return $text !== '' ? date('H:i:s') . '  ' . $text : '';
     }
 
     /** Installierte Version des Moduls, z. B. „Shelly Firmware-Check 1.0 (Build 25)“ – leer, falls Symcon sie nicht liefert. */
@@ -1230,7 +1212,7 @@ class ShellyFWCheck extends IPSModule
                 continue;
             }
             $byHost[$this->HostKey($ip)] = count($list);
-            $list[] = ['Active' => true, 'Name' => $dev['name'], 'OwnName' => '', 'Instance' => 0, 'Host' => $ip, 'OwnPassword' => false, 'Password' => '', 'Battery' => false, 'WakeVar' => 0, 'rowColor' => '#C0C0FF'];
+            $list[] = ['Active' => true, 'Name' => $dev['name'], 'Host' => $ip, 'OwnPassword' => false, 'Password' => '', 'Battery' => false, 'WakeVar' => 0, 'rowColor' => '#C0C0FF'];
             $new++;
         }
         if ($new + $moved > 0) {
@@ -2059,7 +2041,111 @@ class ShellyFWCheck extends IPSModule
                 'Instance'    => (int) ($r['Instance'] ?? 0)
             ];
         }
+        // Name nur im Modul + Instanz stehen seit Build 37 im Attribut „Names“ (nach Geräte-ID, sonst nach Adresse);
+        // ältere Einträge aus der Geräteliste gelten weiter, bis das Attribut einen Wert hat
+        $names = $this->NamesData();
+        $ids = $this->RawIds();
+        foreach ($rows as $k => $row) {
+            $entry = $names[$ids[$k] ?? ''] ?? $names['host:' . $k] ?? null;
+            if (is_array($entry)) {
+                $rows[$k]['OwnName'] = trim((string) ($entry['own'] ?? ''));
+                $rows[$k]['Instance'] = (int) ($entry['inst'] ?? 0);
+            }
+        }
         return array_values($rows);
+    }
+
+    /**
+     * Fremde Objekte als Referenz anmelden (Symcon warnt dann, bevor sie gelöscht werden):
+     * gewählte Visualisierung, verknüpfte Instanzen und die Wach-Signale der Batteriegeräte.
+     * @return int[] Wach-Signale
+     */
+    private function SyncReferences(): array
+    {
+        $visu = $this->ReadPropertyInteger('NotifyVisu');
+        $wanted = $visu >= 10000 ? [$visu] : [];
+        $wake = [];
+        foreach ($this->DeviceRows() as $row) {
+            if ($row['Instance'] >= 10000) {
+                $wanted[] = $row['Instance'];   // verknüpfte Symcon-Instanz (nur der Name wird gelesen)
+            }
+            if ($row['Active'] && $row['Battery'] && $row['WakeVar'] >= 10000) {
+                $wanted[] = $row['WakeVar'];
+                $wake[] = $row['WakeVar'];
+            }
+        }
+        $wanted = array_values(array_unique($wanted));
+        $known = $this->GetReferenceList();
+        foreach ($known as $ref) {
+            if (!in_array($ref, $wanted, true)) {
+                $this->UnregisterReference($ref);
+            }
+        }
+        foreach ($wanted as $ref) {
+            if (!in_array($ref, $known, true)) {
+                $this->RegisterReference($ref);
+            }
+        }
+        return $wake;
+    }
+
+    private function NamesData(): array
+    {
+        $d = json_decode($this->ReadAttributeString('Names'), true);
+        return is_array($d) ? $d : [];
+    }
+
+    /** Geräte-ID je Adresse aus dem gespeicherten Zustand (ohne ReadState – das ruft DeviceRows auf). */
+    private function RawIds(): array
+    {
+        $st = json_decode($this->ReadAttributeString('State'), true);
+        $ids = [];
+        foreach (is_array($st) ? $st : [] as $k => $e) {
+            if (is_array($e) && ($e['id'] ?? '') !== '') {
+                $ids[(string) $k] = (string) $e['id'];
+            }
+        }
+        return $ids;
+    }
+
+    /** Name nur im Modul und Instanz für ein Gerät speichern (Schlüssel: Geräte-ID, solange unbekannt die Adresse). */
+    private function StoreNameData(string $k, string $id, string $own, int $inst): void
+    {
+        $names = $this->NamesData();
+        unset($names['host:' . $k]);
+        $key = $id !== '' ? $id : 'host:' . $k;
+        if ($own === '' && $inst < 10000) {
+            $names[$key] = ['own' => '', 'inst' => 0];   // bewusst leer – Altwerte aus der Geräteliste gelten nicht mehr
+        } else {
+            $names[$key] = ['own' => $own, 'inst' => $inst >= 10000 ? $inst : 0];
+        }
+        $this->WriteAttributeString('Names', json_encode($names));
+    }
+
+    /** Einmalig: eigene Namen/Instanzen aus der Geräteliste (bis Build 36) ins Attribut übernehmen. */
+    private function MigrateNames(): void
+    {
+        $raw = json_decode($this->ReadPropertyString('Devices'), true);
+        $names = $this->NamesData();
+        $ids = $this->RawIds();
+        $changed = false;
+        foreach (is_array($raw) ? $raw : [] as $r) {
+            $own = trim((string) ($r['OwnName'] ?? ''));
+            $inst = (int) ($r['Instance'] ?? 0);
+            $host = $this->CleanHost((string) ($r['Host'] ?? ''));
+            if ($host === '' || ($own === '' && $inst < 10000)) {
+                continue;
+            }
+            $k = $this->HostKey($host);
+            $key = ($ids[$k] ?? '') !== '' ? $ids[$k] : 'host:' . $k;
+            if (!isset($names[$key]) && !isset($names['host:' . $k])) {
+                $names[$key] = ['own' => $own, 'inst' => $inst >= 10000 ? $inst : 0];
+                $changed = true;
+            }
+        }
+        if ($changed) {
+            $this->WriteAttributeString('Names', json_encode($names));
+        }
     }
 
     private function ActiveRows(): array
@@ -2168,10 +2254,32 @@ class ShellyFWCheck extends IPSModule
                 }
             }
             $this->WriteAttributeString('State', json_encode($out));
+            $this->RekeyNames();
         } finally {
             if ($locked) {
                 IPS_SemaphoreLeave($lock);
             }
+        }
+    }
+
+    /** Namen/Instanz, die noch nach Adresse gespeichert sind, auf die inzwischen bekannte Geräte-ID umschlüsseln (übersteht IP-Wechsel). */
+    private function RekeyNames(): void
+    {
+        $names = $this->NamesData();
+        $ids = $this->RawIds();
+        $changed = false;
+        foreach ($names as $key => $entry) {
+            if (str_starts_with((string) $key, 'host:') && ($ids[substr((string) $key, 5)] ?? '') !== '') {
+                $id = $ids[substr((string) $key, 5)];
+                if (!isset($names[$id])) {
+                    $names[$id] = $entry;
+                }
+                unset($names[$key]);
+                $changed = true;
+            }
+        }
+        if ($changed) {
+            $this->WriteAttributeString('Names', json_encode($names));
         }
     }
 
@@ -2296,9 +2404,7 @@ class ShellyFWCheck extends IPSModule
             $e = $state[$this->HostKey($row['Host'])] ?? $this->EmptyEntry();
             $list[] = [
                 'Active'      => $row['Active'],
-                'Name'        => $e['devname'],
-                'OwnName'     => $row['OwnName'],
-                'Instance'    => $row['Instance'],
+                'Name'        => $e['name'],
                 'Host'        => $row['Host'],
                 'OwnPassword' => $row['OwnPassword'],
                 'Password'    => $row['Password'],

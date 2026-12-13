@@ -2,6 +2,14 @@
 
 ## Version 1.0
 
+### Build 37 (13.12.2026)
+
+#### Geändert
+- Alles rund um Namen in **einem Dialog „Name & Instanz“**: Klick auf den Namen in der Übersicht (ein Gerät) oder Knopf „Name & Instanz …“ für die angehakten Geräte nacheinander. Felder: **Name im Shelly** (wird geschrieben, bei schlafenden Batteriegeräten vorgemerkt), **Name nur in diesem Modul** (optional), **Symcon-Instanz** mit „Öffnen“ und Haken „Instanz genauso benennen“.
+- Name nur im Modul und Verknüpfung gelten sofort (ohne „Änderungen übernehmen“) und hängen an der Geräte-ID statt an der IP-Adresse. Bestehende Einträge aus der Geräteliste werden beim Update übernommen.
+- „Geräte verwalten“ ohne die Spalten „Eigener Name“ und „Symcon-Instanz“; die Spalte „Name“ zeigt den angezeigten Namen. Der Knopf „Symcon-Instanz öffnen“ unter der Übersicht entfällt („Öffnen“ steht im Dialog).
+- Nach dem letzten Gerät lädt das Formular neu – Übersicht und Geräteliste zeigen sofort die neuen Namen, oben eine kurze Zusammenfassung.
+
 ### Build 36 (13.12.2026)
 
 #### Geändert

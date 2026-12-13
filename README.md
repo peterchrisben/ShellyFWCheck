@@ -4,7 +4,7 @@
 
 Firmware-Übersicht und Updates für Shelly-Geräte in Symcon: **eine Instanz zeigt für alle Shellys die installierte und die verfügbare Firmware** und startet Updates auf Knopfdruck – einzeln, für eine Auswahl oder für alle. Alles läuft lokal über die Geräte selbst, ohne Shelly-App und ohne Cloud-Konto.
 
-Aktuelle Version: 1.0 (Build 36)
+Aktuelle Version: 1.0 (Build 37)
 
 **Prüfen verändert nichts. Updates starten nur auf Knopfdruck mit Rückfrage, nie automatisch.**
 
@@ -42,17 +42,12 @@ Solange kein Gerät eingetragen ist, zeigt Symcon „Instanz ist inaktiv“ – 
 
 Hat ein Gerät ein anderes Passwort: unter „Geräte verwalten“ in seiner Zeile den Haken **Eigenes PW** setzen und das Passwort dort eintragen. Der Benutzername ist bei Shelly immer „admin“.
 
-**Namen:** Der beste Weg ist und bleibt, jeden Shelly in seiner Weboberfläche zu benennen (Settings → Device name – ein Klick auf die IP-Adresse in der Übersicht öffnet sie). Dann steht der Name überall gleich: in der Shelly-App, in Symcon und hier. Namen, die nur in der Shelly-App vergeben werden, liegen in der Cloud und sind für das Modul nicht sichtbar. Wer nicht jedes Gerät anfassen will, hat unter „Geräte verwalten“ zwei Spalten, die nur im Modul gelten:
-- **Eigener Name (nur im Modul):** ersetzt den Gerätenamen in Übersicht, Verlauf, Meldungen und Tabelle.
-- **Symcon-Instanz:** die Instanz des Geräts in Symcon (z. B. aus dem Shelly-Modul) auswählen – dann wird ihr Name gezeigt. Ein Klick auf den Namen in der Übersicht stellt den Knopf **„Symcon-Instanz öffnen“** unter der Übersicht auf diese Instanz. Das Modul liest nur den Namen, an der Instanz ändert es nichts.
+**Namen – Dialog „Name & Instanz“:** Ein Klick auf den Namen eines Geräts in der Übersicht öffnet den Dialog für dieses Gerät; mehrere Geräte anhaken und **„Name & Instanz …“** (erste Knopfreihe) drücken arbeitet sie nacheinander ab („Gerät 2 von 5“). Im Dialog:
+- **Name im Shelly** – der eigentliche Name. Ein geänderter Name wird beim Übernehmen in den Shelly geschrieben; danach steht er auch in der Shelly-App und überall sonst gleich. Das ist der beste Weg. Bei schlafenden Batteriegeräten wird er **vorgemerkt** und beim nächsten Aufwachen geschrieben (Übersicht: „Name vorgemerkt“); Feld leeren hebt eine Vormerkung auf. Namen, die nur in der Shelly-App vergeben werden, liegen in der Cloud und sind für das Modul nicht sichtbar.
+- **Name nur in diesem Modul** – optional, für alle, die den Namen im Shelly so lassen wollen. Ersetzt den Gerätenamen in Übersicht, Verlauf, Meldungen und Tabelle. Leer = Name aus dem Shelly.
+- **Symcon-Instanz** – die Instanz des Geräts in Symcon (z. B. aus einem Shelly-Modul) auswählen, mit **Öffnen** direkt hinspringen. Ist eine Instanz verknüpft (und kein eigener Name gesetzt), wird ihr Name gezeigt. Mit dem Haken **„Instanz genauso benennen“** bekommt sie beim Übernehmen den Namen (eigener Name, sonst Name im Shelly). Das Modul liest die Instanz sonst nur und meldet sie als Referenz an.
 
-Reihenfolge: eigener Name vor Instanzname vor Name im Gerät. Bleibt beides leer, gilt der Name aus dem Gerät.
-
-**Namen abgleichen …** (Knopf in der ersten Reihe über der Übersicht) arbeitet die **angehakten Geräte nacheinander** ab – wie „Ausgewählte aktualisieren“. Je Gerät zeigt ein Fenster den Namen im Gerät und die verknüpfte Symcon-Instanz, dazu das Feld **„Neuer Name“** (vorbelegt mit eigenem Namen, sonst Instanzname, sonst Gerätename, frei änderbar) und zwei Haken:
-- **In den Shelly schreiben** – der Name wird Gerätename im Shelly; danach steht er auch in der Shelly-App und überall sonst. Bei schlafenden Batteriegeräten heißt der Haken **„Für den Shelly vormerken“**: Der Name wird beim nächsten Aufwachen geschrieben (Übersicht: „Name vorgemerkt“). Haken entfernen und übernehmen hebt eine Vormerkung auf.
-- **Symcon-Instanz umbenennen** – nur, wenn in der Spalte „Symcon-Instanz“ eine Instanz verknüpft ist.
-
-„Übernehmen und weiter“ führt das aus und zeigt das nächste Gerät, „Überspringen“ lässt es aus; nach dem letzten steht eine kurze Zusammenfassung da. Per Skript: `SFW_AlignNames($id, '[]', 'device')` bzw. `'instance'`.
+Reihenfolge der Anzeige: Name nur im Modul vor Instanzname vor Name im Shelly. Name nur im Modul und Verknüpfung gelten sofort (ohne „Änderungen übernehmen“) und hängen an der Geräte-ID – sie bleiben auch bei einer neuen IP-Adresse erhalten. Nach dem letzten Gerät lädt das Formular neu, oben steht eine kurze Zusammenfassung. Per Skript: `SFW_AlignNames($id, '[]', 'device')` (Namen in die Shellys) bzw. `'instance'` (verknüpfte Instanzen umbenennen).
 
 ## Bedienung
 

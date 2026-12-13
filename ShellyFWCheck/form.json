@@ -48,29 +48,11 @@
                             }
                         },
                         {
-                            "caption": "Name in the device",
+                            "caption": "Name",
                             "name": "Name",
                             "width": "auto",
                             "add": "",
                             "save": false
-                        },
-                        {
-                            "caption": "Own name (module only)",
-                            "name": "OwnName",
-                            "width": "180px",
-                            "add": "",
-                            "edit": {
-                                "type": "ValidationTextBox"
-                            }
-                        },
-                        {
-                            "caption": "Symcon instance",
-                            "name": "Instance",
-                            "width": "200px",
-                            "add": 0,
-                            "edit": {
-                                "type": "SelectInstance"
-                            }
                         },
                         {
                             "caption": "IP address",
@@ -122,7 +104,7 @@
                 },
                 {
                     "type": "Label",
-                    "caption": "Names: the best way is to name each Shelly in its web interface (Settings → Device name) – then the name is the same everywhere. Optional, only in this module: an own name, or the Symcon instance whose name is shown (own name before instance name before device name)."
+                    "caption": "Names: the best way is to name each Shelly in its web interface or with a click on its name in the overview (dialog \"Name & instance\") – then the name is the same everywhere. There you can also set a name that only applies in this module and link the Symcon instance of the device."
                 },
                 {
                     "type": "Label",
@@ -270,7 +252,7 @@
                 {
                     "type": "Button",
                     "name": "NamesButton",
-                    "caption": "Align names …",
+                    "caption": "Name & instance …",
                     "onClick": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } IPS_RequestAction($id, 'NamesStart', json_encode($h));"
                 }
             ]
@@ -328,7 +310,7 @@
                     "name": "Name",
                     "width": "220px",
                     "add": "",
-                    "onClick": "IPS_RequestAction($id, 'PickRow', $Status['Host']);"
+                    "onClick": "IPS_RequestAction($id, 'NamesStart', json_encode([$Status['Host']]));"
                 },
                 {
                     "caption": "IP address",
@@ -376,19 +358,11 @@
                 }
             ],
             "values": [],
-            "onEdit": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } IPS_RequestAction($id, 'Select', json_encode($h));",
-            "onSelectionChanged": "IPS_RequestAction($id, 'PickRow', $Status['Host']);"
-        },
-        {
-            "type": "OpenObjectButton",
-            "name": "OpenInstance",
-            "caption": "Open Symcon instance",
-            "objectID": 0,
-            "enabled": false
+            "onEdit": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } IPS_RequestAction($id, 'Select', json_encode($h));"
         },
         {
             "type": "Label",
-            "caption": "Tick the \"Select\" column, then press the matching button above. Scheduled battery devices (blue) keep their tick – unticking cancels the scheduled update right away. A click on the IP address opens the web interface of the device. Some updates run in several steps and then take a few minutes. A click on a name sets the button \"Open Symcon instance\" to the instance linked to that device."
+            "caption": "Tick the \"Select\" column, then press the matching button above. Scheduled battery devices (blue) keep their tick – unticking cancels the scheduled update right away. A click on the IP address opens the web interface of the device. Some updates run in several steps and then take a few minutes. A click on a name opens the dialog \"Name & instance\" for this device."
         },
         {
             "type": "ExpansionPanel",
@@ -448,6 +422,7 @@
             "name": "NamesPopup",
             "visible": false,
             "popup": {
+                "caption": "Name & instance",
                 "closeCaption": "Close",
                 "items": [
                     {
@@ -462,41 +437,66 @@
                         "caption": ""
                     },
                     {
-                        "type": "Label",
-                        "name": "NamesInfo",
-                        "caption": ""
-                    },
-                    {
                         "type": "ValidationTextBox",
-                        "name": "NamesNew",
-                        "caption": "New name",
+                        "name": "NamesShelly",
+                        "caption": "Name in the Shelly",
                         "width": "400px",
                         "value": ""
                     },
                     {
-                        "type": "CheckBox",
-                        "name": "NamesToDevice",
-                        "caption": "Write into the Shelly",
-                        "value": false
+                        "type": "Label",
+                        "name": "NamesShellyHint",
+                        "caption": ""
                     },
                     {
-                        "type": "CheckBox",
-                        "name": "NamesToInstance",
-                        "caption": "Rename the Symcon instance",
-                        "value": false,
-                        "visible": false
+                        "type": "ValidationTextBox",
+                        "name": "NamesOwn",
+                        "caption": "Name only in this module",
+                        "width": "400px",
+                        "value": ""
+                    },
+                    {
+                        "type": "Label",
+                        "caption": "Leave empty to use the name from the Shelly. Only needed if the name in the Shelly should stay as it is."
                     },
                     {
                         "type": "RowLayout",
-                        "name": "NamesButtons",
+                        "items": [
+                            {
+                                "type": "SelectInstance",
+                                "name": "NamesInst",
+                                "caption": "Symcon instance",
+                                "width": "400px",
+                                "value": 0,
+                                "onChange": "IPS_RequestAction($id, 'NamesInstPick', $NamesInst);"
+                            },
+                            {
+                                "type": "OpenObjectButton",
+                                "name": "NamesOpen",
+                                "caption": "Open",
+                                "objectID": 0,
+                                "enabled": false
+                            }
+                        ]
+                    },
+                    {
+                        "type": "CheckBox",
+                        "name": "NamesRename",
+                        "caption": "Give the instance the same name",
+                        "value": false
+                    },
+                    {
+                        "type": "RowLayout",
                         "items": [
                             {
                                 "type": "Button",
-                                "caption": "Apply and next",
-                                "onClick": "IPS_RequestAction($id, 'NamesNext', json_encode(['name' => $NamesNew, 'dev' => $NamesToDevice, 'inst' => $NamesToInstance]));"
+                                "name": "NamesNextButton",
+                                "caption": "Apply",
+                                "onClick": "IPS_RequestAction($id, 'NamesNext', json_encode(['shelly' => $NamesShelly, 'own' => $NamesOwn, 'inst' => $NamesInst, 'rename' => $NamesRename]));"
                             },
                             {
                                 "type": "Button",
+                                "name": "NamesSkipButton",
                                 "caption": "Skip",
                                 "onClick": "IPS_RequestAction($id, 'NamesSkip', '');"
                             }
@@ -506,13 +506,8 @@
                         "type": "Label",
                         "name": "NamesResult",
                         "caption": ""
-                    },
-                    {
-                        "type": "Label",
-                        "caption": "Tip: the best place for the name is the device itself – then it is the same in the Shelly app, in Symcon and here."
                     }
-                ],
-                "caption": "Align names"
+                ]
             }
         },
         {
