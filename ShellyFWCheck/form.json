@@ -268,100 +268,10 @@
                     "confirm": "Start updates one after another for all devices with an available update? The devices will restart."
                 },
                 {
-                    "type": "PopupButton",
+                    "type": "Button",
                     "name": "NamesButton",
                     "caption": "Align names …",
-                    "popup": {
-                        "caption": "Align names",
-                        "items": [
-                            {
-                                "type": "Label",
-                                "caption": "Applies to the ticked devices in the overview – without ticks to all devices."
-                            },
-                            {
-                                "type": "Select",
-                                "name": "NamesDirection",
-                                "caption": "Direction",
-                                "width": "420px",
-                                "value": "",
-                                "options": [
-                                    {
-                                        "caption": "– please choose –",
-                                        "value": ""
-                                    },
-                                    {
-                                        "caption": "Write the names into the Shellys",
-                                        "value": "device"
-                                    },
-                                    {
-                                        "caption": "Name the Symcon instances after the Shelly",
-                                        "value": "instance"
-                                    }
-                                ],
-                                "onChange": "IPS_RequestAction($id, 'NamesPreview', $NamesDirection);"
-                            },
-                            {
-                                "type": "Label",
-                                "caption": "Into the Shellys: the name in the module (own name or name of the linked Symcon instance) is suggested as the new device name – then it is the same in the Shelly app and everywhere else. Instances: linked Symcon instances get the name from the device. Every name can be entered or changed in the column \"New name\" before applying."
-                            },
-                            {
-                                "type": "List",
-                                "name": "NamesPreview",
-                                "rowCount": 8,
-                                "add": false,
-                                "delete": false,
-                                "columns": [
-                                    {
-                                        "caption": "Device",
-                                        "name": "Device",
-                                        "width": "200px",
-                                        "add": ""
-                                    },
-                                    {
-                                        "caption": "IP address",
-                                        "name": "Host",
-                                        "width": "120px",
-                                        "add": ""
-                                    },
-                                    {
-                                        "caption": "Now",
-                                        "name": "Current",
-                                        "width": "180px",
-                                        "add": ""
-                                    },
-                                    {
-                                        "caption": "New name",
-                                        "name": "NewName",
-                                        "width": "200px",
-                                        "add": "",
-                                        "edit": {
-                                            "type": "ValidationTextBox"
-                                        }
-                                    },
-                                    {
-                                        "caption": "Note",
-                                        "name": "Note",
-                                        "width": "auto",
-                                        "add": ""
-                                    }
-                                ],
-                                "values": []
-                            },
-                            {
-                                "type": "Button",
-                                "name": "NamesApply",
-                                "caption": "Apply",
-                                "enabled": false,
-                                "confirm": "Change the names now?",
-                                "onClick": "$n = []; foreach ($NamesPreview as $r) { $n[$r['Host']] = $r['NewName']; } IPS_RequestAction($id, 'NamesApply', json_encode(['dir' => $NamesDirection, 'names' => $n]));"
-                            },
-                            {
-                                "type": "Label",
-                                "name": "NamesResult",
-                                "caption": ""
-                            }
-                        ]
-                    }
+                    "onClick": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } IPS_RequestAction($id, 'NamesStart', json_encode($h));"
                 }
             ]
         },
@@ -532,6 +442,78 @@
                     "caption": "The last 50 version changes, newest first. \"not via the module\" means: auto update of the device, web interface, app or Shelly itself."
                 }
             ]
+        },
+        {
+            "type": "PopupAlert",
+            "name": "NamesPopup",
+            "visible": false,
+            "popup": {
+                "closeCaption": "Close",
+                "items": [
+                    {
+                        "type": "Label",
+                        "name": "NamesHead",
+                        "caption": "",
+                        "bold": true
+                    },
+                    {
+                        "type": "Label",
+                        "name": "NamesDevice",
+                        "caption": ""
+                    },
+                    {
+                        "type": "Label",
+                        "name": "NamesInfo",
+                        "caption": ""
+                    },
+                    {
+                        "type": "ValidationTextBox",
+                        "name": "NamesNew",
+                        "caption": "New name",
+                        "width": "400px",
+                        "value": ""
+                    },
+                    {
+                        "type": "CheckBox",
+                        "name": "NamesToDevice",
+                        "caption": "Write into the Shelly",
+                        "value": false
+                    },
+                    {
+                        "type": "CheckBox",
+                        "name": "NamesToInstance",
+                        "caption": "Rename the Symcon instance",
+                        "value": false,
+                        "visible": false
+                    },
+                    {
+                        "type": "RowLayout",
+                        "name": "NamesButtons",
+                        "items": [
+                            {
+                                "type": "Button",
+                                "caption": "Apply and next",
+                                "onClick": "IPS_RequestAction($id, 'NamesNext', json_encode(['name' => $NamesNew, 'dev' => $NamesToDevice, 'inst' => $NamesToInstance]));"
+                            },
+                            {
+                                "type": "Button",
+                                "caption": "Skip",
+                                "onClick": "IPS_RequestAction($id, 'NamesSkip', '');"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "Label",
+                        "name": "NamesResult",
+                        "caption": ""
+                    },
+                    {
+                        "type": "Label",
+                        "caption": "Tip: the best place for the name is the device itself – then it is the same in the Shelly app, in Symcon and here."
+                    }
+                ],
+                "caption": "Align names"
+            }
         },
         {
             "type": "Label",

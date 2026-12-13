@@ -2,6 +2,14 @@
 
 ## Version 1.0
 
+### Build 36 (13.12.2026)
+
+#### Geändert
+- „Namen abgleichen“ schlanker: Statt Liste und Richtungsauswahl arbeitet das Fenster die **angehakten Geräte nacheinander** ab (wie „Ausgewählte aktualisieren“; ohne Haken nur ein Hinweis). Je Gerät: Name im Gerät, verknüpfte Instanz, Feld „Neuer Name“ und die Haken „In den Shelly schreiben“ / „Symcon-Instanz umbenennen“; „Übernehmen und weiter“ oder „Überspringen“, am Ende eine Zusammenfassung.
+
+#### Neu
+- Batteriegeräte: Ein Name lässt sich **vormerken** und wird beim nächsten Aufwachen ins Gerät geschrieben (Übersicht: „Name vorgemerkt“, Meldung im Log). Haken entfernen hebt die Vormerkung auf. `SFW_GetDevices` liefert `namePending`.
+
 ### Build 35 (13.12.2026)
 
 #### Geändert

@@ -273,13 +273,15 @@ class ShellyFWCheck extends IPSModule
             case 'PickRow':
                 $this->PickRow((string) $Value);
                 break;
-            case 'NamesPreview':
-                $this->NamesPreview((string) $Value);
+            case 'NamesStart':
+                $this->NamesStart((string) $Value);
                 break;
-            case 'NamesApply':
-                // aus dem Popup: Richtung und die Namen aus der Spalte „Neuer Name“ (je IP-Adresse)
+            case 'NamesNext':
                 $v = json_decode((string) $Value, true);
-                $this->ApplyNames($this->GetBuffer('Selected') ?: '[]', (string) ($v['dir'] ?? ''), is_array($v['names'] ?? null) ? $v['names'] : null);
+                $this->NamesNext(is_array($v) ? $v : []);
+                break;
+            case 'NamesSkip':
+                $this->NamesAdvance($this->T('skipped'));
                 break;
             default:
                 throw new Exception('Invalid ident: ' . $Ident);
@@ -329,12 +331,12 @@ class ShellyFWCheck extends IPSModule
     {
         $Direction = strtolower($Direction);
         if (!in_array($Direction, ['device', 'instance'], true)) {
-            $this->UpdateFormField('NamesResult', 'caption', $this->T('Please choose a direction first.'));
+            $this->ShowResult($this->T('Align names: unknown direction "%s".', $Direction));
             return 0;
         }
         $key = 'ShellyFWCheck' . $this->InstanceID . '_Check';
         if (!IPS_SemaphoreEnter($key, 60000)) {
-            $this->UpdateFormField('NamesResult', 'caption', $this->T('A check is running right now – please try again in a moment.'));
+            $this->ShowResult($this->T('A check is running right now – please try again in a moment.'));
             return 0;
         }
         try {
@@ -379,26 +381,12 @@ class ShellyFWCheck extends IPSModule
                 $text .= ' ' . $this->T('Not changed: %s', implode(', ', $failed));
             }
             $this->LogMessage($text, KL_NOTIFY);
-            $this->UpdateFormField('NamesResult', 'caption', $text);
-            $this->UpdateFormField('NamesPreview', 'values', json_encode($this->NamesRows($this->NamesPlan($Hosts, $Direction))));
-            $this->UpdateFormField('NamesApply', 'enabled', false);
+            $this->ShowResult($text);
             $this->RefreshForm();
             return $done;
         } finally {
             IPS_SemaphoreLeave($key);
         }
-    }
-
-    /** Popup „Namen abgleichen“: Vorschau für die gewählte Richtung (angehakte Geräte, ohne Haken alle). */
-    private function NamesPreview(string $direction): void
-    {
-        $plan = in_array($direction, ['device', 'instance'], true) ? $this->NamesPlan($this->GetBuffer('Selected') ?: '[]', $direction) : [];
-        $todo = count(array_filter($plan, fn (array $p): bool => $p['todo']));
-        $can = count(array_filter($plan, fn (array $p): bool => $p['can']));
-        $this->UpdateFormField('NamesPreview', 'values', json_encode($this->NamesRows($plan)));
-        $this->UpdateFormField('NamesApply', 'enabled', $can > 0);
-        $this->UpdateFormField('NamesResult', 'caption', $plan === [] ? '' : ($todo > 0 ? $this->T('%d name(s) will be changed.', $todo)
-            : ($can > 0 ? $this->T('Nothing to change yet – names can be entered or changed in the column "New name".') : $this->T('Nothing to change.'))));
     }
 
     /**
@@ -461,21 +449,169 @@ class ShellyFWCheck extends IPSModule
         return $plan;
     }
 
-    private function NamesRows(array $plan): array
+    // ---- Popup „Namen abgleichen“: angehakte Geräte nacheinander (wie „Ausgewählte aktualisieren“)
+
+    /** Knopf „Namen abgleichen …“: angehakte Geräte merken und das Fenster mit dem ersten öffnen. */
+    private function NamesStart(string $hosts): void
     {
-        $rows = [];
-        foreach ($plan as $p) {
-            $rows[] = [
-                'Device'   => $p['e']['name'] !== '' ? $p['e']['name'] : $p['row']['Host'],
-                'Host'     => $p['row']['Host'],
-                'Current'  => $p['old'] !== '' ? $p['old'] : '–',
-                'NewName'  => $p['new'],
-                'Note'     => $p['note'],
-                'editable' => $p['can'],
-                'rowColor' => $p['todo'] ? '#C0FFC0' : ''
-            ];
+        $list = json_decode($hosts, true);
+        $wanted = is_array($list) ? array_map([$this, 'HostKey'], array_map('strval', $list)) : [];
+        $keys = [];
+        foreach ($this->ActiveRows() as $row) {
+            $k = $this->HostKey($row['Host']);
+            if (in_array($k, $wanted, true)) {
+                $keys[] = $k;
+            }
         }
-        return $rows;
+        if (count($keys) === 0) {
+            $this->ShowResult($this->T('Nothing selected – tick the "Select" column in the overview.'));
+            return;
+        }
+        $this->SetBuffer('NamesQueue', json_encode(['keys' => $keys, 'pos' => 0, 'n' => ['written' => 0, 'scheduled' => 0, 'renamed' => 0, 'skipped' => 0]]));
+        $this->UpdateFormField('NamesResult', 'caption', '');
+        $this->NamesShow();
+        $this->UpdateFormField('NamesPopup', 'visible', true);
+    }
+
+    private function NamesQueue(): array
+    {
+        $q = json_decode($this->GetBuffer('NamesQueue'), true);
+        return is_array($q) && isset($q['keys'], $q['pos']) ? $q : ['keys' => [], 'pos' => 0, 'n' => []];
+    }
+
+    /** Aktuelles Gerät der Warteschlange: Zeile, Zustand, Name im Gerät, verknüpfte Instanz. */
+    private function NamesCurrent(array $q): ?array
+    {
+        $k = $q['keys'][$q['pos']] ?? null;
+        if ($k === null) {
+            return null;
+        }
+        foreach ($this->ActiveRows() as $row) {
+            if ($this->HostKey($row['Host']) === $k) {
+                $e = $this->ReadState()[$k] ?? $this->EmptyEntry();
+                $inst = $row['Instance'] >= 10000 && IPS_InstanceExists($row['Instance']) ? $row['Instance'] : 0;
+                return ['k' => $k, 'row' => $row, 'e' => $e, 'dev' => $e['devname'] !== $e['id'] ? $e['devname'] : '', 'inst' => $inst,
+                    'asleep' => $row['Battery'] && ($e['err'] === 'sleep' || !$e['online'])];
+            }
+        }
+        return null;
+    }
+
+    /** Fenster mit dem aktuellen Gerät füllen – oder nach dem letzten die Zusammenfassung zeigen. */
+    private function NamesShow(): void
+    {
+        $q = $this->NamesQueue();
+        $c = $this->NamesCurrent($q);
+        $active = $c !== null;
+        foreach (['NamesNew', 'NamesToDevice', 'NamesButtons'] as $field) {
+            $this->UpdateFormField($field, 'visible', $active);
+        }
+        if (!$active) {
+            $n = $q['n'] + ['written' => 0, 'scheduled' => 0, 'renamed' => 0, 'skipped' => 0];
+            $this->UpdateFormField('NamesToInstance', 'visible', false);
+            $this->UpdateFormField('NamesHead', 'caption', $this->T('Done'));
+            $this->UpdateFormField('NamesDevice', 'caption', $this->T('%d written into the Shellys, %d scheduled for wake-up, %d Symcon instance(s) renamed, %d skipped.',
+                $n['written'], $n['scheduled'], $n['renamed'], $n['skipped']));
+            $this->UpdateFormField('NamesInfo', 'caption', '');
+            return;
+        }
+        $e = $c['e'];
+        $instName = $c['inst'] > 0 ? IPS_GetName($c['inst']) : '';
+        $suggest = $c['row']['OwnName'] !== '' ? $c['row']['OwnName'] : ($instName !== '' ? $instName : $c['dev']);
+        $info = $this->T('Name in the device: %s', $c['dev'] !== '' ? $c['dev'] : '–') . '  ·  '
+            . ($c['inst'] > 0 ? $this->T('Symcon instance: %s', $instName) : $this->T('no linked Symcon instance'));
+        if ($e['name_pending'] !== '') {
+            $info .= '  ·  ' . $this->T('scheduled: %s', $e['name_pending']);
+        }
+        $this->UpdateFormField('NamesHead', 'caption', $this->T('Device %d of %d', $q['pos'] + 1, count($q['keys'])));
+        $this->UpdateFormField('NamesDevice', 'caption', ($e['name'] !== '' ? $e['name'] : $c['row']['Host']) . '  ·  ' . $c['row']['Host']);
+        $this->UpdateFormField('NamesInfo', 'caption', $info);
+        $this->UpdateFormField('NamesNew', 'value', $suggest);
+        // In den Shelly: wach → schreiben, Batteriegerät schläft → vormerken, sonst nicht möglich
+        $reachable = $e['id'] !== '' && $e['gen'] >= 2 && $e['online'] && $e['err'] !== 'sleep';
+        $canDevice = $reachable || $c['asleep'];
+        $this->UpdateFormField('NamesToDevice', 'caption', $c['asleep'] ? $this->T('Schedule for the Shelly (asleep)')
+            : ($reachable ? $this->T('Write into the Shelly') : $this->T('Write into the Shelly (not reachable)')));
+        $this->UpdateFormField('NamesToDevice', 'enabled', $canDevice);
+        $this->UpdateFormField('NamesToDevice', 'value', $canDevice && $suggest !== '' && ($suggest !== $c['dev'] || $e['name_pending'] !== ''));
+        $this->UpdateFormField('NamesToInstance', 'visible', $c['inst'] > 0);
+        $this->UpdateFormField('NamesToInstance', 'value', $c['inst'] > 0 && $suggest !== '' && $suggest !== $instName);
+    }
+
+    /** „Übernehmen und weiter“: Name ins Gerät (oder vormerken) und/oder Instanz umbenennen, dann nächstes Gerät. */
+    private function NamesNext(array $v): void
+    {
+        $q = $this->NamesQueue();
+        $c = $this->NamesCurrent($q);
+        if ($c === null) {
+            $this->NamesShow();
+            return;
+        }
+        $name = trim((string) ($v['name'] ?? ''));
+        $toDevice = (bool) ($v['dev'] ?? false);
+        $toInstance = (bool) ($v['inst'] ?? false) && $c['inst'] > 0;
+        if ($name === '' && ($toDevice || $toInstance)) {
+            $this->UpdateFormField('NamesResult', 'caption', $this->T('Please enter a name.'));
+            return;
+        }
+        $shown = $c['dev'] !== '' ? $c['dev'] : ($c['e']['name'] !== '' ? $c['e']['name'] : $c['row']['Host']);
+        $done = [];
+        $state = $this->ReadState();
+        $orig = $state;
+        $e = $state[$c['k']] ?? $this->EmptyEntry();
+        if ($toDevice && $c['asleep']) {
+            $e['name_pending'] = $name;   // wird beim Aufwachen geschrieben
+            $q['n']['scheduled']++;
+            $done[] = $this->T('scheduled for wake-up');
+        } elseif ($toDevice) {
+            $res = $this->RpcBatch([$c['k'] => ['host' => $c['row']['Host'], 'timeout' => 10, 'password' => $this->PasswordFor($c['row']), 'auth' => $e['auth'],
+                'method' => 'Sys.SetConfig', 'params' => ['config' => ['device' => ['name' => $name]]]]])[$c['k']] ?? ['ok' => false, 'err' => 'offline', 'msg' => ''];
+            if ($res['ok']) {
+                $e['devname'] = $name;
+                $e['name_pending'] = '';
+                $q['n']['written']++;
+                $done[] = $this->T('written into the Shelly');
+            } else {
+                $done[] = $this->T('not written – %s', $this->ErrorText($res));
+            }
+        } elseif ($e['name_pending'] !== '') {
+            $e['name_pending'] = '';   // Haken entfernt: Vormerkung aufheben
+            $done[] = $this->T('scheduled name cancelled');
+        }
+        if ($toInstance && IPS_GetName($c['inst']) !== $name) {
+            IPS_SetName($c['inst'], $name);
+            $q['n']['renamed']++;
+            $done[] = $this->T('Symcon instance renamed');
+        }
+        $e['name'] = $this->ShownName($c['row'], $e['devname']);
+        $state[$c['k']] = $e;
+        $this->SaveState($orig, $state);
+        if (count($done) === 0) {
+            $q['n']['skipped']++;
+            $done[] = $this->T('nothing changed');
+        }
+        $text = $shown . ' → ' . $name . ': ' . implode(', ', $done);
+        $this->LogMessage($text, KL_NOTIFY);
+        $this->SendDebug('Namen', $text, 0);
+        $q['pos']++;
+        $this->SetBuffer('NamesQueue', json_encode($q));
+        $this->UpdateFormField('NamesResult', 'caption', $text);
+        $this->NamesShow();
+        $this->RefreshForm();
+    }
+
+    /** „Überspringen“: nächstes Gerät. */
+    private function NamesAdvance(string $why): void
+    {
+        $q = $this->NamesQueue();
+        $c = $this->NamesCurrent($q);
+        if ($c !== null) {
+            $q['n']['skipped']++;
+            $q['pos']++;
+            $this->SetBuffer('NamesQueue', json_encode($q));
+            $this->UpdateFormField('NamesResult', 'caption', ($c['e']['name'] !== '' ? $c['e']['name'] : $c['row']['Host']) . ': ' . $why);
+        }
+        $this->NamesShow();
     }
 
     /** Zeile der Übersicht angeklickt: Knopf „Instanz öffnen“ auf die verknüpfte Symcon-Instanz stellen. */
@@ -672,6 +808,7 @@ class ShellyFWCheck extends IPSModule
                 $hosts[$this->HostKey($row['Host'])] = $row;
             }
             $wakeStart = [];
+            $wakeNames = [];
             foreach ($this->RpcBatch($fast) as $k => $res) {
                 $e = $state[$k];
                 if (!$res['ok']) {
@@ -686,6 +823,11 @@ class ShellyFWCheck extends IPSModule
                     continue;
                 }
                 $e['sure'] = true;
+                if ($e['name_pending'] !== '') {
+                    // vorgemerkter Name (Namen abgleichen): jetzt schreiben, solange das Gerät wach ist
+                    $wakeNames[$k] = ['host' => $hosts[$k]['Host'], 'method' => 'Sys.SetConfig', 'params' => ['config' => ['device' => ['name' => $e['name_pending']]]],
+                        'timeout' => 10, 'password' => $this->PasswordFor($hosts[$k]), 'auth' => $e['auth']];
+                }
                 $e = $this->ApplyAvail($e, (string) ($res['result']['stable']['version'] ?? ''), $k, $found);
                 if ($e['pending'] && $e['upd_start'] === 0) {
                     if ($e['avail'] !== '') {
@@ -695,6 +837,20 @@ class ShellyFWCheck extends IPSModule
                         $e['pending'] = false;   // nichts zu tun: Gerät ist aktuell
                         $this->LogMessage($this->T('%s: battery device is awake – no update available, scheduled update cleared', $e['name']), KL_NOTIFY);
                     }
+                }
+                $state[$k] = $e;
+            }
+            // vorgemerkte Namen zuerst (ein Update startet das Gerät neu)
+            foreach ($this->RpcBatch($wakeNames) as $k => $res) {
+                $e = $state[$k];
+                if ($res['ok']) {
+                    $this->LogMessage($this->T('%s: battery device is awake – name "%s" written', $e['name'], $e['name_pending']), KL_NOTIFY);
+                    $e['devname'] = $e['name_pending'];
+                    $e['name_pending'] = '';
+                    $e['name'] = $this->ShownName($hosts[$k], $e['devname']);
+                } else {
+                    // bleibt vorgemerkt, nächster Versuch beim nächsten Aufwachen
+                    $this->LogMessage($this->T('%s: scheduled name not written – %s', $e['name'], $this->ErrorText($res)), KL_WARNING);
                 }
                 $state[$k] = $e;
             }
@@ -1305,6 +1461,7 @@ class ShellyFWCheck extends IPSModule
                 'updating'  => $e['upd_start'] > 0,
                 'battery'   => $row['Battery'],
                 'pending'   => $e['pending'],
+                'namePending' => $e['name_pending'],
                 'autoUpdate' => $e['auto'] === '' ? 'unknown' : $e['auto'],
                 'autoUpdateSchedule' => $e['auto_spec'],
                 'password'  => $this->AuthKnown($e) ? $e['auth'] : null,   // Weboberfläche mit Passwort geschützt (null = noch unbekannt)
@@ -1954,7 +2111,7 @@ class ShellyFWCheck extends IPSModule
             'auto' => '', 'auto_spec' => '', 'auto_jobs' => [],
             'slot' => -1, 'upd_start' => 0, 'upd_from' => '', 'upd_target' => '', 'upd_slot' => -1, 'upd_tries' => 0, 'upd_step' => 0,
             'upd_chain' => 0, 'upd_ext' => false, 'battery' => false, 'pending' => false, 'sure' => false, 'chain_until' => 0,
-            'devname' => ''];
+            'devname' => '', 'name_pending' => ''];
     }
 
     private function ReadState(): array
@@ -2214,7 +2371,7 @@ class ShellyFWCheck extends IPSModule
                 'Available' => $e['avail'],
                 'Auto'      => $this->AutoText($e),
                 'Auth'      => $this->AuthText($e),
-                'State'     => $this->StateText($e),
+                'State'     => $this->StateText($e) . ($e['name_pending'] !== '' ? ' · ' . $this->T('name scheduled') : ''),
                 'rowColor'  => $colors[$this->StateKind($e)]
             ];
         }

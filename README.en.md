@@ -4,7 +4,7 @@
 
 Firmware overview and updates for Shelly devices in Symcon: **one instance shows the installed and the available firmware of all your Shellys** and starts updates at the push of a button – for a single device, a selection or all of them. Everything runs locally via the devices themselves, without the Shelly app and without a cloud account.
 
-Current version: 1.0 (Build 35)
+Current version: 1.0 (Build 36)
 
 **Checking changes nothing. Updates only start when you press a button and confirm, never on their own.**
 
@@ -48,11 +48,11 @@ If a device has a different password: under "Manage devices" tick **Own PW** in 
 
 Order: own name before instance name before name in the device. If both are empty, the name from the device is used.
 
-**Align names …** (button in the first row above the overview) opens a window with two directions:
-- **Write the names into the Shellys:** the name in the module (own name or name of the linked instance) becomes the device name in the Shelly – so many devices can be named correctly in one go; afterwards the name is also shown in the Shelly app and everywhere else.
-- **Name the Symcon instances after the Shelly:** linked Symcon instances get the name from the device.
+**Align names …** (button in the first row above the overview) works through the **ticked devices one after another** – like "Update selected". For each device a window shows the name in the device and the linked Symcon instance, plus the field **"New name"** (pre-filled with the own name, else the instance name, else the device name, freely editable) and two ticks:
+- **Write into the Shelly** – the name becomes the device name in the Shelly; afterwards it is also shown in the Shelly app and everywhere else. For sleeping battery devices the tick is called **"Schedule for the Shelly"**: the name is written when the device next wakes up (overview: "name scheduled"). Removing the tick and applying cancels a scheduled name.
+- **Rename the Symcon instance** – only if an instance is linked in the column "Symcon instance".
 
-This applies to the ticked devices of the overview, without ticks to all. After choosing the direction, a list shows the current name of each device and the suggestion in the column **"New name"**. Every name can also be entered or changed there – e.g. for a device without an own name and without a link. Skipped devices are listed with the reason (already the same, asleep, not linked …). Nothing is changed until **Apply** is pressed and confirmed. Instances are only renamed if they were linked in the column "Symcon instance". By script: `SFW_AlignNames($id, '[]', 'device')` or `'instance'`.
+"Apply and next" carries this out and shows the next device, "Skip" leaves it out; after the last one a short summary is shown. By script: `SFW_AlignNames($id, '[]', 'device')` or `'instance'`.
 
 ## Operation
 
@@ -109,7 +109,7 @@ SFW_UpdateAll($id);                     // start all available updates one after
 SFW_Discover($id);                      // device search (only fills the open form)
 SFW_SetAutoUpdate($id, '["192.168.1.50"]', 'stable'); // auto update in the device: 'off', 'stable' or 'beta'
 SFW_AlignNames($id, '[]', 'device');   // align names: 'device' = into the Shellys, 'instance' = rename linked instances ('[]' = all)
-SFW_GetDevices($id);                    // state of all devices as JSON (name = shown name, deviceName = name in the device, instance = linked instance, password = web interface protected by a password)
+SFW_GetDevices($id);                    // state of all devices as JSON (name = shown name, deviceName = name in the device, instance = linked instance, password = web interface protected by a password, namePending = scheduled name)
 SFW_GetHistory($id);                    // update history as JSON (newest first); by: module, chain (follow-up update), external (not via the module)
 ```
 
