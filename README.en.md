@@ -4,7 +4,7 @@
 
 Firmware overview and updates for Shelly devices in Symcon: **one instance shows the installed and the available firmware of all your Shellys** and starts updates at the push of a button – for a single device, a selection or all of them. Everything runs locally via the devices themselves, without the Shelly app and without a cloud account.
 
-Current version: 1.0 (Build 39)
+Current version: 1.0 (Build 40)
 
 **Checking changes nothing. Updates only start when you press a button and confirm, never on their own.**
 
@@ -45,9 +45,11 @@ If a device has a different password: under "Manage devices" tick **Own PW** in 
 **Names – dialog "Name & instance":** a click on the name of a device in the overview opens the dialog for this device; ticking several devices and pressing **"Name & instance …"** (first row of buttons) works through them one after another ("Device 2 of 5"). In the dialog:
 - **Name** – one field for the name, pre-filled with the name in the Shelly (or the name only in the module, or a scheduled name).
 - Below it a line says what happens to the name, with two switches:
-  - **Rename the Shelly** – **off** by default: the name only applies in this module, the Shelly stays as it is (so nobody overwrites names in the device by accident). **On:** the name is saved in the device and is then the same in the Shelly app and everywhere else – that is the best way. For sleeping battery devices it is **scheduled** and saved when the device next wakes up (overview: "name scheduled").
+  - **Rename the Shelly** – **off** by default: the name only applies in this module, the Shelly stays as it is (so nobody overwrites names in the device by accident). **On:** the name is saved in the device and is then the same in the Shelly app and everywhere else – that is the best way. For sleeping battery devices it is **scheduled** and saved when the device next wakes up (overview: blue row, "name "…" scheduled"; afterwards green "name changed (time)").
   - **Rename the Symcon instance** – the linked instance gets the same name. Only visible if an instance is linked.
 - **Link Symcon instance** (expand) – select the device's instance in Symcon (e.g. from a Shelly module), jump to it with **Open**. **"Take over the name of the instance"** puts its name into the field above; with "Rename the Shelly" it then goes into the device. Linking alone does not change any name. Otherwise the module only reads the instance and registers it as a reference.
+
+**"Done" messages:** "Updated (from …)" and "name changed" disappear from the overview by themselves after an adjustable time – under "Check, notification and display": **Show "done" messages for** 1 hour / 1 day (default) / 1 week / permanently. To clear them right away use the row below the overview: **Clear "done" messages → "Selected"** (ticked devices) or **"All"**. The update history keeps everything.
 
 Emptying the field and applying discards a module-only name or a scheduled name – the name from the Shelly applies again. Names that are only set in the Shelly app are stored in the cloud and are not visible to the module.
 

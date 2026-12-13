@@ -203,7 +203,6 @@
             "Align names: unknown direction \"%s\".": "Namen abgleichen: unbekannte Richtung „%s“.",
             "%s: battery device is awake – name \"%s\" written": "%s: Batteriegerät ist wach – Name „%s“ geschrieben",
             "%s: scheduled name not written – %s": "%s: vorgemerkter Name nicht geschrieben – %s",
-            "name scheduled": "Name vorgemerkt",
             "Device": "Gerät",
             "Names: the best way is to name each Shelly in its web interface or with a click on its name in the overview (dialog \"Name & instance\") – then the name is the same everywhere. There you can also set a name that only applies in this module and link the Symcon instance of the device.": "Namen: Am besten jeden Shelly in seiner Weboberfläche oder per Klick auf seinen Namen in der Übersicht benennen (Dialog „Name & Instanz“) – dann ist der Name überall gleich. Dort lässt sich auch ein Name nur für dieses Modul setzen und die Symcon-Instanz des Geräts verknüpfen.",
             "Tick the \"Select\" column, then press the matching button above. Scheduled battery devices (blue) keep their tick – unticking cancels the scheduled update right away. A click on the IP address opens the web interface of the device. Some updates run in several steps and then take a few minutes. A click on a name opens the dialog \"Name & instance\" for this device.": "Haken in der Spalte „Auswahl“ setzen, dann oben den passenden Knopf drücken. Vorgemerkte Batteriegeräte (blau) behalten ihren Haken – herausnehmen hebt die Vormerkung sofort auf. Ein Klick auf die IP-Adresse öffnet die Weboberfläche des Geräts. Manche Updates laufen in mehreren Schritten und dauern dann einige Minuten. Ein Klick auf einen Namen öffnet den Dialog „Name & Instanz“ für dieses Gerät.",
@@ -232,7 +231,20 @@
             "Rename the Symcon instance": "Symcon-Instanz umbenennen",
             "Names: %d written into the Shellys, %d scheduled for wake-up, %d saved in the module, %d Symcon instance(s) renamed, %d link(s) changed.": "Namen: %d in die Shellys geschrieben, %d fürs Aufwachen vorgemerkt, %d im Modul gespeichert, %d Symcon-Instanz(en) umbenannt, %d Verknüpfung(en) geändert.",
             "Symcon instance \"%s\" linked": "Symcon-Instanz „%s“ verknüpft",
-            "link to the Symcon instance removed": "Verknüpfung zur Symcon-Instanz entfernt"
+            "link to the Symcon instance removed": "Verknüpfung zur Symcon-Instanz entfernt",
+            "name \"%s\" scheduled": "Name „%s“ vorgemerkt",
+            "name changed (%s)": "Name geändert (%s)",
+            "\"Done\" messages cleared for %d device(s).": "Erledigt-Meldungen bei %d Gerät(en) geleert.",
+            "No \"done\" messages to clear.": "Keine Erledigt-Meldungen vorhanden.",
+            "Show \"done\" messages for": "Erledigt-Meldungen anzeigen für",
+            "1 hour": "1 Stunde",
+            "1 day": "1 Tag",
+            "1 week": "1 Woche",
+            "permanently": "dauerhaft",
+            "\"Updated (from …)\" and \"name changed\" disappear from the overview after this time. The update history keeps everything.": "„Aktualisiert (von …)“ und „Name geändert“ verschwinden nach dieser Zeit aus der Übersicht. Der Update-Verlauf behält alles.",
+            "Clear \"done\" messages (\"Updated\", \"name changed\"):": "Erledigt-Meldungen leeren („Aktualisiert“, „Name geändert“):",
+            "Selected": "Ausgewählte",
+            "All": "Alle"
         }
     }
 }

@@ -182,6 +182,34 @@
                     "caption": "For a new update a push message goes to this tile visualization. Empty = no message."
                 },
                 {
+                    "type": "Select",
+                    "name": "DoneKeep",
+                    "caption": "Show \"done\" messages for",
+                    "width": "340px",
+                    "options": [
+                        {
+                            "caption": "1 hour",
+                            "value": 1
+                        },
+                        {
+                            "caption": "1 day",
+                            "value": 24
+                        },
+                        {
+                            "caption": "1 week",
+                            "value": 168
+                        },
+                        {
+                            "caption": "permanently",
+                            "value": 0
+                        }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "caption": "\"Updated (from …)\" and \"name changed\" disappear from the overview after this time. The update history keeps everything."
+                },
+                {
                     "type": "CheckBox",
                     "name": "ShowTable",
                     "caption": "Create the variable \"Overview\" (table for the visualization)"
@@ -359,6 +387,27 @@
             ],
             "values": [],
             "onEdit": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } IPS_RequestAction($id, 'Select', json_encode($h));"
+        },
+        {
+            "type": "RowLayout",
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "Clear \"done\" messages (\"Updated\", \"name changed\"):"
+                },
+                {
+                    "type": "Button",
+                    "name": "ClearDoneSelected",
+                    "caption": "Selected",
+                    "onClick": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } IPS_RequestAction($id, 'ClearDone', json_encode($h));"
+                },
+                {
+                    "type": "Button",
+                    "name": "ClearDoneAll",
+                    "caption": "All",
+                    "onClick": "IPS_RequestAction($id, 'ClearDone', 'all');"
+                }
+            ]
         },
         {
             "type": "Label",

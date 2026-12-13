@@ -2,6 +2,13 @@
 
 ## Version 1.0
 
+### Build 40 (13.12.2026)
+
+#### Neu
+- **Erledigt-Meldungen laufen ab:** „Aktualisiert (von …)“ und „Name geändert“ verschwinden nach einer einstellbaren Zeit aus der Übersicht (und der Variable „Übersicht“). Einstellung unter „Prüfung, Nachricht und Anzeige“: **Erledigt-Meldungen anzeigen für** 1 Stunde / 1 Tag (Standard) / 1 Woche / dauerhaft. Meldungen aus älteren Builds haben keinen Zeitpunkt und gelten als abgelaufen. Der Update-Verlauf behält alles.
+- **Erledigt-Meldungen leeren** unter der Übersicht: „Ausgewählte“ (angehakte Geräte) oder „Alle“.
+- Batteriegeräte: Ein vorgemerkter Name steht mit Namen im Status („Name „…“ vorgemerkt“, Zeile blau); nach dem Aufwachen steht dort „Name geändert (Uhrzeit)“ (grün).
+
 ### Build 39 (13.12.2026)
 
 #### Geändert

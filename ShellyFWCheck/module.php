@@ -33,6 +33,7 @@ class ShellyFWCheck extends IPSModule
         $this->RegisterPropertyInteger('CheckInterval', 24);
         $this->RegisterPropertyInteger('UpdateGap', 20);
         $this->RegisterPropertyBoolean('ShowTable', true);
+        $this->RegisterPropertyInteger('DoneKeep', 24);   // Stunden, 0 = dauerhaft
         $this->RegisterPropertyBoolean('ContinueUpdates', true);
         $this->RegisterPropertyInteger('NotifyVisu', 0);
         $this->RegisterPropertyString('ScanRanges', '[]');
@@ -238,6 +239,9 @@ class ShellyFWCheck extends IPSModule
                 } elseif ((int) $Value === 2) {
                     $this->UpdateAll();
                 }
+                break;
+            case 'ClearDone':
+                $this->ClearDone((string) $Value);
                 break;
             case 'TestNotify':
                 $ok = $this->Notify($this->T('Shelly firmware'), $this->T('Test: this is what the message for a new update looks like.'));
@@ -828,6 +832,7 @@ class ShellyFWCheck extends IPSModule
                         $e['upd_start'] = 0;
                         $e['avail'] = '';
                         $e['note'] = 'done|' . $e['upd_from'];
+                        $e['note_ts'] = $now;
                         // Manche Geräte bieten das nächste Update erst einige Minuten nach dem Neustart an
                         // (Shelly 2.2.0/2.2.1) – so lange weiter nachsehen und dann das Folge-Update starten.
                         $e['chain_until'] = $this->ReadPropertyBoolean('ContinueUpdates') ? $now + self::CHAIN_WINDOW : 0;
@@ -921,6 +926,7 @@ class ShellyFWCheck extends IPSModule
                     $this->LogMessage($this->T('%s: battery device is awake – name "%s" written', $e['name'], $e['name_pending']), KL_NOTIFY);
                     $e['devname'] = $e['name_pending'];
                     $e['name_pending'] = '';
+                    $e['name_done'] = time();
                     $e['name'] = $this->ShownName($hosts[$k], $e['devname']);
                 } else {
                     // bleibt vorgemerkt, nächster Versuch beim nächsten Aufwachen
@@ -2286,7 +2292,7 @@ class ShellyFWCheck extends IPSModule
             'auto' => '', 'auto_spec' => '', 'auto_jobs' => [],
             'slot' => -1, 'upd_start' => 0, 'upd_from' => '', 'upd_target' => '', 'upd_slot' => -1, 'upd_tries' => 0, 'upd_step' => 0,
             'upd_chain' => 0, 'upd_ext' => false, 'battery' => false, 'pending' => false, 'sure' => false, 'chain_until' => 0,
-            'devname' => '', 'name_pending' => ''];
+            'devname' => '', 'name_pending' => '', 'name_done' => 0, 'note_ts' => 0];
     }
 
     private function ReadState(): array
@@ -2305,6 +2311,14 @@ class ShellyFWCheck extends IPSModule
                 $e['devname'] = (string) ($e['name'] ?? '');   // Zustand vor Build 32: „name“ war der Gerätename
             }
             $e = array_merge($this->EmptyEntry(), $e);
+            // Erledigt-Meldungen („Aktualisiert“, „Name geändert“) laufen nach der eingestellten Zeit ab
+            if ($this->NoteIsDone($e['note']) && !$this->DoneFresh($e['note_ts'])) {
+                $e['note'] = '';
+                $e['note_ts'] = 0;
+            }
+            if ($e['name_done'] > 0 && !$this->DoneFresh($e['name_done'])) {
+                $e['name_done'] = 0;
+            }
             $e['name'] = $this->ShownName($rows[(string) $k] ?? null, $e['devname']);
             $state[$k] = $e;
         }
@@ -2377,6 +2391,71 @@ class ShellyFWCheck extends IPSModule
     {
         $text = $this->Translate($text);
         return count($args) > 0 ? vsprintf($text, $args) : $text;
+    }
+
+    /** Erledigt-Meldung noch anzeigen? Einstellung „Erledigt-Meldungen anzeigen für“ (Stunden, 0 = dauerhaft); ohne Zeitpunkt (vor Build 40) gilt sie als abgelaufen. */
+    private function DoneFresh(int $ts): bool
+    {
+        $hours = $this->ReadPropertyInteger('DoneKeep');
+        return $hours <= 0 || ($ts > 0 && time() - $ts <= $hours * 3600);
+    }
+
+    /** Zusatz zum Status: vorgemerkter bzw. beim Aufwachen geschriebener Name. */
+    private function NameSuffix(array $e): string
+    {
+        if ($e['name_pending'] !== '') {
+            return ' · ' . $this->T('name "%s" scheduled', $e['name_pending']);
+        }
+        return $e['name_done'] > 0 ? ' · ' . $this->T('name changed (%s)', $this->When($e['name_done'])) : '';
+    }
+
+    /** Farbe der Zeile: wie StateKind, zusätzlich blau bei vorgemerktem und grün bei gerade geschriebenem Namen. */
+    private function RowKind(array $e): int
+    {
+        $kind = $this->StateKind($e);
+        if ($kind === 0 && $e['name_pending'] !== '') {
+            return 2;
+        }
+        return $kind === 0 && $e['name_done'] > 0 ? 4 : $kind;
+    }
+
+    /**
+     * „Erledigt-Meldungen leeren“: „Aktualisiert (von …)“ und „Name geändert“ sofort entfernen –
+     * für die angehakten Geräte (JSON-Liste der Adressen) oder für alle ('all'). Der Update-Verlauf bleibt.
+     */
+    private function ClearDone(string $hosts): void
+    {
+        $only = null;
+        if ($hosts !== 'all') {
+            $list = json_decode($hosts, true);
+            $only = array_map(fn ($h): string => $this->HostKey((string) $h), is_array($list) ? $list : []);
+            if (count($only) === 0) {
+                $this->ShowResult($this->T('Nothing selected – tick the "Select" column in the overview.'));
+                return;
+            }
+        }
+        $state = $this->ReadState();
+        $orig = $state;
+        $n = 0;
+        foreach ($state as $k => $e) {
+            if ($only !== null && !in_array((string) $k, $only, true)) {
+                continue;
+            }
+            if ($this->NoteIsDone($e['note']) || $e['name_done'] > 0) {
+                if ($this->NoteIsDone($e['note'])) {
+                    $state[$k]['note'] = '';
+                    $state[$k]['note_ts'] = 0;
+                }
+                $state[$k]['name_done'] = 0;
+                $n++;
+            }
+        }
+        if ($n > 0) {
+            $this->SaveState($orig, $state);
+            $this->PublishValues();
+            $this->RefreshForm();
+        }
+        $this->ShowResult($n > 0 ? $this->T('"Done" messages cleared for %d device(s).', $n) : $this->T('No "done" messages to clear.'));
     }
 
     /** Merker „gerade aktualisiert“? (zweite Form: Merker aus Build 11 und älter) */
@@ -2566,8 +2645,8 @@ class ShellyFWCheck extends IPSModule
                 'Available' => $e['avail'],
                 'Auto'      => $this->AutoText($e),
                 'Auth'      => $this->AuthText($e),
-                'State'     => $this->StateText($e) . ($e['name_pending'] !== '' ? ' · ' . $this->T('name scheduled') : ''),
-                'rowColor'  => $colors[$this->StateKind($e)]
+                'State'     => $this->StateText($e) . $this->NameSuffix($e),
+                'rowColor'  => $colors[$this->RowKind($e)]
             ];
         }
         return $list;
@@ -2687,7 +2766,7 @@ class ShellyFWCheck extends IPSModule
             foreach ([$name, $e['model'], $e['ver'], $e['avail'] !== '' ? $e['avail'] : '–', $this->AutoText($e)] as $text) {
                 $html .= '<td style="' . $cell . '">' . htmlspecialchars((string) $text) . '</td>';
             }
-            $html .= '<td style="' . $cell . $style . '">' . htmlspecialchars($this->StateText($e)) . '</td></tr>';
+            $html .= '<td style="' . $cell . $style . '">' . htmlspecialchars($this->StateText($e) . $this->NameSuffix($e)) . '</td></tr>';
         }
         return $html . '</table>';
     }

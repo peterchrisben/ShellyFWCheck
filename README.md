@@ -4,7 +4,7 @@
 
 Firmware-Übersicht und Updates für Shelly-Geräte in Symcon: **eine Instanz zeigt für alle Shellys die installierte und die verfügbare Firmware** und startet Updates auf Knopfdruck – einzeln, für eine Auswahl oder für alle. Alles läuft lokal über die Geräte selbst, ohne Shelly-App und ohne Cloud-Konto.
 
-Aktuelle Version: 1.0 (Build 39)
+Aktuelle Version: 1.0 (Build 40)
 
 **Prüfen verändert nichts. Updates starten nur auf Knopfdruck mit Rückfrage, nie automatisch.**
 
@@ -45,9 +45,11 @@ Hat ein Gerät ein anderes Passwort: unter „Geräte verwalten“ in seiner Zei
 **Namen – Dialog „Name & Instanz“:** Ein Klick auf den Namen eines Geräts in der Übersicht öffnet den Dialog für dieses Gerät; mehrere Geräte anhaken und **„Name & Instanz …“** (erste Knopfreihe) drücken arbeitet sie nacheinander ab („Gerät 2 von 5“). Im Dialog:
 - **Name** – ein Feld für den Namen, vorbelegt mit dem Namen im Shelly (bzw. dem Namen nur im Modul oder einem vorgemerkten Namen).
 - Darunter steht, was mit dem Namen passiert, und zwei Schalter:
-  - **Shelly umbenennen** – standardmäßig **aus**: Der Name gilt nur in diesem Modul, der Shelly bleibt, wie er ist (so überschreibt niemand versehentlich Namen im Gerät). **An:** Der Name wird im Gerät gespeichert und steht danach auch in der Shelly-App und überall sonst gleich – das ist der beste Weg. Bei schlafenden Batteriegeräten wird er **vorgemerkt** und beim nächsten Aufwachen gespeichert (Übersicht: „Name vorgemerkt“).
+  - **Shelly umbenennen** – standardmäßig **aus**: Der Name gilt nur in diesem Modul, der Shelly bleibt, wie er ist (so überschreibt niemand versehentlich Namen im Gerät). **An:** Der Name wird im Gerät gespeichert und steht danach auch in der Shelly-App und überall sonst gleich – das ist der beste Weg. Bei schlafenden Batteriegeräten wird er **vorgemerkt** und beim nächsten Aufwachen gespeichert (Übersicht: Zeile blau, „Name „…“ vorgemerkt“; danach grün „Name geändert (Uhrzeit)“).
   - **Symcon-Instanz umbenennen** – die verknüpfte Instanz wird genauso benannt. Nur sichtbar, wenn eine Instanz verknüpft ist.
 - **Symcon-Instanz verknüpfen** (aufklappen) – die Instanz des Geräts in Symcon (z. B. aus einem Shelly-Modul) auswählen, mit **Öffnen** direkt hinspringen. **„Name der Instanz übernehmen“** setzt ihren Namen oben ins Feld; mit „Shelly umbenennen“ landet er dann im Gerät. Das Verknüpfen allein ändert keinen Namen. Das Modul liest die Instanz sonst nur und meldet sie als Referenz an.
+
+**Erledigt-Meldungen:** „Aktualisiert (von …)“ und „Name geändert“ verschwinden nach einer einstellbaren Zeit von selbst aus der Übersicht – unter „Prüfung, Nachricht und Anzeige“: **Erledigt-Meldungen anzeigen für** 1 Stunde / 1 Tag (Standard) / 1 Woche / dauerhaft. Sofort leeren geht unter der Übersicht: **Erledigt-Meldungen leeren → „Ausgewählte“** (angehakte Geräte) oder **„Alle“**. Der Update-Verlauf behält alles.
 
 Feld leeren und übernehmen verwirft einen Namen nur im Modul bzw. eine Vormerkung – es gilt wieder der Name aus dem Shelly. Namen, die nur in der Shelly-App vergeben werden, liegen in der Cloud und sind für das Modul nicht sichtbar.
 
