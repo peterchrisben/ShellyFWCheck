@@ -209,21 +209,26 @@
             "Tick the \"Select\" column, then press the matching button above. Scheduled battery devices (blue) keep their tick – unticking cancels the scheduled update right away. A click on the IP address opens the web interface of the device. Some updates run in several steps and then take a few minutes. A click on a name opens the dialog \"Name & instance\" for this device.": "Haken in der Spalte „Auswahl“ setzen, dann oben den passenden Knopf drücken. Vorgemerkte Batteriegeräte (blau) behalten ihren Haken – herausnehmen hebt die Vormerkung sofort auf. Ein Klick auf die IP-Adresse öffnet die Weboberfläche des Geräts. Manche Updates laufen in mehreren Schritten und dauern dann einige Minuten. Ein Klick auf einen Namen öffnet den Dialog „Name & Instanz“ für dieses Gerät.",
             "Name & instance …": "Name & Instanz …",
             "Name & instance": "Name & Instanz",
-            "Name in the Shelly": "Name im Shelly",
-            "Name only in this module": "Name nur in diesem Modul",
-            "Leave empty to use the name from the Shelly. Only needed if the name in the Shelly should stay as it is.": "Leer lassen = Name aus dem Shelly. Nur nötig, wenn der Name im Shelly so bleiben soll, wie er ist.",
             "Symcon instance": "Symcon-Instanz",
             "Open": "Öffnen",
-            "Give the instance the same name": "Instanz genauso benennen",
             "Cancel": "Abbrechen",
-            "Asleep – a changed name is written into the Shelly on wake-up.": "Schläft – ein geänderter Name wird beim Aufwachen in den Shelly geschrieben.",
-            "Not reachable – the name in the Shelly cannot be changed right now.": "Nicht erreichbar – der Name im Shelly lässt sich gerade nicht ändern.",
             "\"%s\" scheduled for wake-up": "„%s“ fürs Aufwachen vorgemerkt",
             "\"%s\" written into the Shelly": "„%s“ in den Shelly geschrieben",
             "saved in the module": "im Modul gespeichert",
             "Symcon instance renamed to \"%s\"": "Symcon-Instanz in „%s“ umbenannt",
             "Names: %d written into the Shellys, %d scheduled for wake-up, %d saved in the module, %d Symcon instance(s) renamed.": "Namen: %d in die Shellys geschrieben, %d fürs Aufwachen vorgemerkt, %d im Modul gespeichert, %d Symcon-Instanz(en) umbenannt.",
-            "Apply": "Übernehmen"
+            "Apply": "Übernehmen",
+            "The name applies to": "Der Name gilt für",
+            "the Shelly (saved in the device, then applies everywhere)": "den Shelly (wird im Gerät gespeichert, gilt dann überall)",
+            "the Shelly (asleep – saved in the device on wake-up)": "den Shelly (schläft – wird beim Aufwachen im Gerät gespeichert)",
+            "the Shelly – off: the name only applies in this module": "den Shelly – aus: Name gilt nur in diesem Modul",
+            "the Shelly (not reachable right now)": "den Shelly (gerade nicht erreichbar)",
+            "the linked Symcon instance (is renamed)": "die verknüpfte Symcon-Instanz (wird umbenannt)",
+            "Link Symcon instance": "Symcon-Instanz verknüpfen",
+            "Link Symcon instance (%s)": "Symcon-Instanz verknüpfen (%s)",
+            "not linked": "keine",
+            "Take over the name of the instance": "Name der Instanz übernehmen",
+            "\"%s\" applies only in this module": "„%s“ gilt nur in diesem Modul"
         }
     }
 }

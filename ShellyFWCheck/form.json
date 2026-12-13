@@ -438,52 +438,63 @@
                     },
                     {
                         "type": "ValidationTextBox",
-                        "name": "NamesShelly",
-                        "caption": "Name in the Shelly",
-                        "width": "400px",
+                        "name": "NamesName",
+                        "caption": "Name",
+                        "width": "450px",
                         "value": ""
                     },
                     {
                         "type": "Label",
-                        "name": "NamesShellyHint",
-                        "caption": ""
+                        "caption": "The name applies to",
+                        "bold": true
                     },
                     {
-                        "type": "ValidationTextBox",
-                        "name": "NamesOwn",
-                        "caption": "Name only in this module",
-                        "width": "400px",
-                        "value": ""
+                        "type": "CheckBox",
+                        "name": "NamesToShelly",
+                        "caption": "the Shelly (saved in the device, then applies everywhere)",
+                        "value": true,
+                        "onChange": "IPS_RequestAction($id, 'NamesShellyToggle', $NamesToShelly);"
                     },
                     {
-                        "type": "Label",
-                        "caption": "Leave empty to use the name from the Shelly. Only needed if the name in the Shelly should stay as it is."
+                        "type": "CheckBox",
+                        "name": "NamesToInst",
+                        "caption": "the linked Symcon instance (is renamed)",
+                        "value": false,
+                        "visible": false
                     },
                     {
-                        "type": "RowLayout",
+                        "type": "ExpansionPanel",
+                        "name": "NamesInstPanel",
+                        "caption": "Link Symcon instance",
                         "items": [
                             {
                                 "type": "SelectInstance",
                                 "name": "NamesInst",
                                 "caption": "Symcon instance",
-                                "width": "400px",
+                                "width": "450px",
                                 "value": 0,
                                 "onChange": "IPS_RequestAction($id, 'NamesInstPick', $NamesInst);"
                             },
                             {
-                                "type": "OpenObjectButton",
-                                "name": "NamesOpen",
-                                "caption": "Open",
-                                "objectID": 0,
-                                "enabled": false
+                                "type": "RowLayout",
+                                "items": [
+                                    {
+                                        "type": "OpenObjectButton",
+                                        "name": "NamesOpen",
+                                        "caption": "Open",
+                                        "objectID": 0,
+                                        "enabled": false
+                                    },
+                                    {
+                                        "type": "Button",
+                                        "name": "NamesTakeButton",
+                                        "caption": "Take over the name of the instance",
+                                        "enabled": false,
+                                        "onClick": "IPS_RequestAction($id, 'NamesTake', $NamesInst);"
+                                    }
+                                ]
                             }
                         ]
-                    },
-                    {
-                        "type": "CheckBox",
-                        "name": "NamesRename",
-                        "caption": "Give the instance the same name",
-                        "value": false
                     },
                     {
                         "type": "RowLayout",
@@ -492,7 +503,7 @@
                                 "type": "Button",
                                 "name": "NamesNextButton",
                                 "caption": "Apply",
-                                "onClick": "IPS_RequestAction($id, 'NamesNext', json_encode(['shelly' => $NamesShelly, 'own' => $NamesOwn, 'inst' => $NamesInst, 'rename' => $NamesRename]));"
+                                "onClick": "IPS_RequestAction($id, 'NamesNext', json_encode(['name' => $NamesName, 'shelly' => $NamesToShelly, 'toinst' => $NamesToInst, 'inst' => $NamesInst]));"
                             },
                             {
                                 "type": "Button",

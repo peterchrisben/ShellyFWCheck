@@ -2,6 +2,12 @@
 
 ## Version 1.0
 
+### Build 38 (13.12.2026)
+
+#### Geändert
+- Dialog „Name & Instanz“ klarer aufgebaut: oben **ein Namensfeld**, darunter **„Der Name gilt für“** mit zwei Haken – „den Shelly“ (aus = Name gilt nur in diesem Modul) und „die verknüpfte Symcon-Instanz“ (wird umbenannt). Das eigene Feld „Name nur in diesem Modul“ entfällt, die Möglichkeit bleibt über den Haken.
+- Bereich „Symcon-Instanz verknüpfen“ zum Aufklappen, mit „Öffnen“ und neu **„Name der Instanz übernehmen“** (setzt den Instanznamen ins Namensfeld).
+
 ### Build 37 (13.12.2026)
 
 #### Geändert

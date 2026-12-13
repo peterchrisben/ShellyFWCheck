@@ -4,7 +4,7 @@
 
 Firmware overview and updates for Shelly devices in Symcon: **one instance shows the installed and the available firmware of all your Shellys** and starts updates at the push of a button – for a single device, a selection or all of them. Everything runs locally via the devices themselves, without the Shelly app and without a cloud account.
 
-Current version: 1.0 (Build 37)
+Current version: 1.0 (Build 38)
 
 **Checking changes nothing. Updates only start when you press a button and confirm, never on their own.**
 
@@ -43,9 +43,13 @@ As long as no device is entered, Symcon shows "Instance is inactive" – that is
 If a device has a different password: under "Manage devices" tick **Own PW** in its row and enter the password there. The user name is always "admin" on Shelly devices.
 
 **Names – dialog "Name & instance":** a click on the name of a device in the overview opens the dialog for this device; ticking several devices and pressing **"Name & instance …"** (first row of buttons) works through them one after another ("Device 2 of 5"). In the dialog:
-- **Name in the Shelly** – the actual name. A changed name is written into the Shelly when applying; afterwards it is the same in the Shelly app and everywhere else. That is the best way. For sleeping battery devices it is **scheduled** and written when the device next wakes up (overview: "name scheduled"); emptying the field cancels a scheduled name. Names that are only set in the Shelly app are stored in the cloud and are not visible to the module.
-- **Name only in this module** – optional, for everyone who wants to keep the name in the Shelly as it is. Replaces the device name in the overview, history, messages and table. Empty = name from the Shelly.
-- **Symcon instance** – select the device's instance in Symcon (e.g. from a Shelly module), jump to it with **Open**. If an instance is linked (and no own name is set), its name is shown. With the tick **"Give the instance the same name"** it gets the name when applying (own name, else name in the Shelly). Otherwise the module only reads the instance and registers it as a reference.
+- **Name** – one field for the name, pre-filled with the name in the Shelly (or the name only in the module, or a scheduled name).
+- **The name applies to** – two ticks:
+  - **the Shelly** (normally on): the name is saved in the device and is then the same in the Shelly app and everywhere else. That is the best way. For sleeping battery devices it is **scheduled** and saved when the device next wakes up (overview: "name scheduled"). **Tick off:** the name only applies in this module, the Shelly stays as it is.
+  - **the linked Symcon instance**: it gets the same name. Only visible if an instance is linked.
+- **Link Symcon instance** (expand) – select the device's instance in Symcon (e.g. from a Shelly module), jump to it with **Open**. **"Take over the name of the instance"** puts its name into the field above – so Shellys can be named after their instances with two clicks. If an instance is linked and no module-only name is set, its name is shown. Otherwise the module only reads the instance and registers it as a reference.
+
+Emptying the field and applying discards a module-only name or a scheduled name – the name from the Shelly applies again. Names that are only set in the Shelly app are stored in the cloud and are not visible to the module.
 
 Order of display: name only in the module before instance name before name in the Shelly. Name only in the module and the link apply at once (no "Apply changes" needed) and are tied to the device ID – they are kept when the IP address changes. After the last device the form reloads and shows a short summary at the top. By script: `SFW_AlignNames($id, '[]', 'device')` (names into the Shellys) or `'instance'` (rename linked instances).
 

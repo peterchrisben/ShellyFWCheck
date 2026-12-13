@@ -249,9 +249,16 @@ class ShellyFWCheck extends IPSModule
                 $this->Discover();
                 break;
             case 'NamesInstPick':
-                $inst = (int) $Value;
-                $this->UpdateFormField('NamesOpen', 'objectID', $inst >= 10000 && IPS_InstanceExists($inst) ? $inst : 0);
-                $this->UpdateFormField('NamesOpen', 'enabled', $inst >= 10000 && IPS_InstanceExists($inst));
+                $this->NamesInstFields((int) $Value, false);
+                break;
+            case 'NamesTake':
+                $this->NamesTake((int) $Value);
+                break;
+            case 'NamesShellyToggle':
+                $c = $this->NamesCurrent($this->NamesQueue());
+                if ($c !== null) {
+                    $this->UpdateFormField('NamesToShelly', 'caption', $this->NamesShellyCaption($c, (bool) $Value));
+                }
                 break;
             case 'NamesStart':
                 $this->NamesStart((string) $Value);
@@ -478,6 +485,53 @@ class ShellyFWCheck extends IPSModule
         return null;
     }
 
+    /** Lässt sich der Name im Shelly jetzt schreiben (reachable) oder wenigstens vormerken (Batteriegerät schläft)? */
+    private function NamesCan(array $c): array
+    {
+        $e = $c['e'];
+        $reachable = $e['id'] !== '' && $e['gen'] >= 2 && $e['online'] && $e['err'] !== 'sleep';
+        return [$reachable, $reachable || $c['asleep']];
+    }
+
+    /** Text am Haken „den Shelly“ – sagt, was mit dem Namen passiert. */
+    private function NamesShellyCaption(array $c, bool $on): string
+    {
+        [, $can] = $this->NamesCan($c);
+        if (!$can) {
+            return $this->T('the Shelly (not reachable right now)');
+        }
+        if (!$on) {
+            return $this->T('the Shelly – off: the name only applies in this module');
+        }
+        return $c['asleep'] ? $this->T('the Shelly (asleep – saved in the device on wake-up)') : $this->T('the Shelly (saved in the device, then applies everywhere)');
+    }
+
+    /** Felder rund um die verknüpfte Instanz: Öffnen, „Name der Instanz übernehmen“, Haken „Instanz umbenennen“, Überschrift. */
+    private function NamesInstFields(int $inst, bool $hideRename): void
+    {
+        $inst = $inst >= 10000 && IPS_InstanceExists($inst) ? $inst : 0;
+        $this->UpdateFormField('NamesOpen', 'objectID', $inst);
+        $this->UpdateFormField('NamesOpen', 'enabled', $inst > 0);
+        $this->UpdateFormField('NamesTakeButton', 'enabled', $inst > 0);
+        $this->UpdateFormField('NamesToInst', 'visible', $inst > 0 && !$hideRename);
+        $this->UpdateFormField('NamesToInst', 'value', false);
+        $this->UpdateFormField('NamesInstPanel', 'caption', $this->T('Link Symcon instance (%s)', $inst > 0 ? IPS_GetName($inst) : $this->T('not linked')));
+    }
+
+    /** „Name der Instanz übernehmen“: Instanzname ins Namensfeld, Haken „den Shelly“ setzen, Umbenennen der Instanz entfällt. */
+    private function NamesTake(int $inst): void
+    {
+        $c = $this->NamesCurrent($this->NamesQueue());
+        if ($c === null || $inst < 10000 || !IPS_InstanceExists($inst)) {
+            return;
+        }
+        [, $can] = $this->NamesCan($c);
+        $this->UpdateFormField('NamesName', 'value', trim(IPS_GetName($inst)));
+        $this->UpdateFormField('NamesToShelly', 'value', $can);
+        $this->UpdateFormField('NamesToShelly', 'caption', $this->NamesShellyCaption($c, $can));
+        $this->NamesInstFields($inst, true);
+    }
+
     /** Dialog „Name & Instanz“ mit dem aktuellen Gerät füllen – nach dem letzten: Formular neu laden, Zusammenfassung oben. */
     private function NamesShow(): void
     {
@@ -493,29 +547,29 @@ class ShellyFWCheck extends IPSModule
         }
         $e = $c['e'];
         $count = count($q['keys']);
-        $reachable = $e['id'] !== '' && $e['gen'] >= 2 && $e['online'] && $e['err'] !== 'sleep';
-        $canDevice = $reachable || $c['asleep'];
-        $hint = '';
-        if ($c['asleep']) {
-            $hint = $this->T('Asleep – a changed name is written into the Shelly on wake-up.');
-        } elseif (!$reachable) {
-            $hint = $this->T('Not reachable – the name in the Shelly cannot be changed right now.');
-        }
+        [, $can] = $this->NamesCan($c);
+        $own = $c['row']['OwnName'];
+        // Namensfeld: Name nur im Modul, sonst vorgemerkter Name, sonst Name im Shelly
+        $name = $own !== '' ? $own : ($e['name_pending'] !== '' ? $e['name_pending'] : $c['dev']);
+        $toShelly = $can && $own === '';
         $this->UpdateFormField('NamesHead', 'caption', $count > 1 ? $this->T('Device %d of %d', $q['pos'] + 1, $count) : '');
         $this->UpdateFormField('NamesDevice', 'caption', implode('  ·  ', array_filter([$e['id'] !== '' ? $e['id'] : $e['name'], $c['row']['Host'], $e['model']])));
-        $this->UpdateFormField('NamesShelly', 'value', $e['name_pending'] !== '' ? $e['name_pending'] : $c['dev']);
-        $this->UpdateFormField('NamesShelly', 'enabled', $canDevice);
-        $this->UpdateFormField('NamesShellyHint', 'caption', $hint);
-        $this->UpdateFormField('NamesOwn', 'value', $c['row']['OwnName']);
+        $this->UpdateFormField('NamesName', 'value', $name);
+        $this->UpdateFormField('NamesToShelly', 'enabled', $can);
+        $this->UpdateFormField('NamesToShelly', 'value', $toShelly);
+        $this->UpdateFormField('NamesToShelly', 'caption', $this->NamesShellyCaption($c, $toShelly));
         $this->UpdateFormField('NamesInst', 'value', $c['inst']);
-        $this->UpdateFormField('NamesOpen', 'objectID', $c['inst']);
-        $this->UpdateFormField('NamesOpen', 'enabled', $c['inst'] > 0);
-        $this->UpdateFormField('NamesRename', 'value', false);
+        $this->NamesInstFields($c['inst'], false);
         $this->UpdateFormField('NamesNextButton', 'caption', $q['pos'] + 1 < $count ? $this->T('Apply and next') : $this->T('Apply'));
         $this->UpdateFormField('NamesSkipButton', 'caption', $q['pos'] + 1 < $count ? $this->T('Skip') : $this->T('Cancel'));
     }
 
-    /** „Übernehmen“: Name im Shelly (schreiben oder vormerken), Name nur im Modul, Instanz-Verknüpfung, ggf. Instanz umbenennen. */
+    /**
+     * „Übernehmen“: ein Name, zwei Haken, wofür er gilt.
+     * Haken „den Shelly“ an: Name ins Gerät schreiben (Batteriegerät schläft: vormerken) – ein Name nur im Modul entfällt.
+     * Haken aus: Name gilt nur in diesem Modul. Leeres Feld: Name nur im Modul und Vormerkung verwerfen.
+     * Haken „Instanz“: verknüpfte Symcon-Instanz genauso benennen. Die Verknüpfung selbst gilt sofort.
+     */
     private function NamesNext(array $v): void
     {
         $q = $this->NamesQueue();
@@ -524,54 +578,72 @@ class ShellyFWCheck extends IPSModule
             $this->NamesShow();
             return;
         }
-        $shelly = trim((string) ($v['shelly'] ?? ''));
-        $own = trim((string) ($v['own'] ?? ''));
+        $name = trim((string) ($v['name'] ?? ''));
         $inst = (int) ($v['inst'] ?? 0);
         $inst = $inst >= 10000 && IPS_InstanceExists($inst) ? $inst : 0;
-        $rename = (bool) ($v['rename'] ?? false);
+        [$reachable, $can] = $this->NamesCan($c);
+        $toShelly = (bool) ($v['shelly'] ?? false) && $can;
+        $toInst = (bool) ($v['toinst'] ?? false) && $inst > 0;
         $label = $c['dev'] !== '' ? $c['dev'] : ($c['e']['name'] !== '' ? $c['e']['name'] : $c['row']['Host']);
         $done = [];
         $state = $this->ReadState();
         $orig = $state;
         $e = $state[$c['k']] ?? $this->EmptyEntry();
-        $reachable = $e['id'] !== '' && $e['gen'] >= 2 && $e['online'] && $e['err'] !== 'sleep';
-        // 1. Name im Shelly
-        if ($c['asleep']) {
-            if ($shelly !== '' && $shelly !== $c['dev']) {
-                $e['name_pending'] = $shelly;
-                $q['n']['scheduled']++;
-                $done[] = $this->T('"%s" scheduled for wake-up', $shelly);
+        $own = $c['row']['OwnName'];
+        if ($name === '') {
+            // Feld geleert: Name nur im Modul und Vormerkung verwerfen – es gilt wieder der Name aus dem Shelly
+            $own = '';
+            if ($e['name_pending'] !== '') {
+                $e['name_pending'] = '';
+                $done[] = $this->T('scheduled name cancelled');
+            }
+        } elseif ($toShelly && $c['asleep']) {
+            $own = '';
+            if ($name !== $c['dev']) {
+                if ($e['name_pending'] !== $name) {
+                    $e['name_pending'] = $name;
+                    $q['n']['scheduled']++;
+                    $done[] = $this->T('"%s" scheduled for wake-up', $name);
+                }
             } elseif ($e['name_pending'] !== '') {
                 $e['name_pending'] = '';
                 $done[] = $this->T('scheduled name cancelled');
             }
-        } elseif ($reachable && $shelly !== '' && $shelly !== $c['dev']) {
-            $res = $this->RpcBatch([$c['k'] => ['host' => $c['row']['Host'], 'timeout' => 10, 'password' => $this->PasswordFor($c['row']), 'auth' => $e['auth'],
-                'method' => 'Sys.SetConfig', 'params' => ['config' => ['device' => ['name' => $shelly]]]]])[$c['k']] ?? ['ok' => false, 'err' => 'offline', 'msg' => ''];
-            if ($res['ok']) {
-                $e['devname'] = $shelly;
-                $q['n']['written']++;
-                $done[] = $this->T('"%s" written into the Shelly', $shelly);
+        } elseif ($toShelly && $reachable) {
+            if ($name === $c['dev']) {
+                $own = '';
             } else {
-                $done[] = $this->T('not written – %s', $this->ErrorText($res));
+                $res = $this->RpcBatch([$c['k'] => ['host' => $c['row']['Host'], 'timeout' => 10, 'password' => $this->PasswordFor($c['row']), 'auth' => $e['auth'],
+                    'method' => 'Sys.SetConfig', 'params' => ['config' => ['device' => ['name' => $name]]]]])[$c['k']] ?? ['ok' => false, 'err' => 'offline', 'msg' => ''];
+                if ($res['ok']) {
+                    $e['devname'] = $name;
+                    $own = '';
+                    $q['n']['written']++;
+                    $done[] = $this->T('"%s" written into the Shelly', $name);
+                } else {
+                    $done[] = $this->T('not written – %s', $this->ErrorText($res));
+                }
+            }
+        } else {
+            // Haken „den Shelly“ aus: Name gilt nur in diesem Modul (gleich dem Namen im Shelly = kein eigener Name nötig)
+            $own = $name === $c['dev'] ? '' : $name;
+            if ($e['name_pending'] !== '') {
+                $e['name_pending'] = '';
+                $done[] = $this->T('scheduled name cancelled');
             }
         }
-        // 2. Name nur im Modul und Instanz – gilt sofort
         if ($own !== $c['row']['OwnName'] || $inst !== $c['inst']) {
             $this->StoreNameData($c['k'], $e['id'], $own, $inst);
             $this->SyncReferences();
             $q['n']['saved']++;
-            $done[] = $this->T('saved in the module');
+            $done[] = $own !== $c['row']['OwnName'] && $own !== '' ? $this->T('"%s" applies only in this module', $own) : $this->T('saved in the module');
         }
-        // 3. Instanz umbenennen (nur auf Wunsch)
-        $row = ['OwnName' => $own, 'Instance' => $inst] + $c['row'];
-        $target = $own !== '' ? $own : ($shelly !== '' ? $shelly : $c['dev']);
-        if ($rename && $inst > 0 && $target !== '' && IPS_GetName($inst) !== $target) {
-            IPS_SetName($inst, $target);
+        if ($toInst && $name !== '' && IPS_GetName($inst) !== $name) {
+            IPS_SetName($inst, $name);
             $q['n']['renamed']++;
-            $done[] = $this->T('Symcon instance renamed to "%s"', $target);
+            $done[] = $this->T('Symcon instance renamed to "%s"', $name);
         }
-        $e['name'] = $this->ShownName($row, $e['devname']);
+        $e['name'] = $this->ShownName(['OwnName' => $own, 'Instance' => $inst] + $c['row'], $e['devname']);
         $state[$c['k']] = $e;
         $this->SaveState($orig, $state);
         if (count($done) === 0) {
