@@ -379,6 +379,13 @@
                     "add": ""
                 },
                 {
+                    "caption": "Instance",
+                    "name": "Inst",
+                    "width": "190px",
+                    "add": "",
+                    "onClick": "IPS_RequestAction($id, 'PickInstance', $Status['Host']);"
+                },
+                {
                     "caption": "Status",
                     "name": "State",
                     "width": "auto",
@@ -386,7 +393,15 @@
                 }
             ],
             "values": [],
-            "onEdit": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } IPS_RequestAction($id, 'Select', json_encode($h));"
+            "onEdit": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } IPS_RequestAction($id, 'Select', json_encode($h));",
+            "onSelectionChanged": "IPS_RequestAction($id, 'PickInstance', $Status['Host']);"
+        },
+        {
+            "type": "OpenObjectButton",
+            "name": "OpenInstance",
+            "caption": "Open linked instance",
+            "objectID": 0,
+            "enabled": false
         },
         {
             "type": "RowLayout",
@@ -411,7 +426,7 @@
         },
         {
             "type": "Label",
-            "caption": "Tick the \"Select\" column, then press the matching button above. Scheduled battery devices (blue) keep their tick – unticking cancels the scheduled update right away. A click on the IP address opens the web interface of the device. Some updates run in several steps and then take a few minutes. A click on a name opens the dialog \"Name & instance\" for this device."
+            "caption": "Tick the \"Select\" column, then press the matching button above. Scheduled battery devices (blue) keep their tick – unticking cancels the scheduled update right away. A click on the IP address opens the web interface of the device. Some updates run in several steps and then take a few minutes. A click on a name opens the dialog \"Name & instance\" for this device. A click on an entry in the \"Instance\" column sets the button \"Open linked instance\" below the list to that Symcon instance."
         },
         {
             "type": "ExpansionPanel",

@@ -4,7 +4,7 @@
 
 Firmware overview and updates for Shelly devices in Symcon: **one instance shows the installed and the available firmware of all your Shellys** and starts updates at the push of a button – for a single device, a selection or all of them. Everything runs locally via the devices themselves, without the Shelly app and without a cloud account.
 
-Current version: 1.0 (Build 41)
+Current version: 1.0 (Build 42)
 
 **Checking changes nothing. Updates only start when you press a button and confirm, never on their own.**
 
@@ -47,7 +47,7 @@ If a device has a different password: under "Manage devices" tick **Own PW** in 
 - Below it a line says what happens to the name, with two switches:
   - **Rename the Shelly** – **off** by default: the name only applies in this module, the Shelly stays as it is (so nobody overwrites names in the device by accident). **On:** the name is saved in the device and is then the same in the Shelly app and everywhere else – that is the best way. For sleeping battery devices it is **scheduled** and saved when the device next wakes up (overview: blue row, "name "…" scheduled"; afterwards green "name changed (time)").
   - **Rename the Symcon instance** – the linked instance gets the same name. Only visible if an instance is linked.
-- **Link Symcon instance** (expand) – select the device's instance in Symcon (e.g. from a Shelly module), jump to it with **Open**. **"Take over the name of the instance"** puts its name into the field above; with "Rename the Shelly" it then goes into the device. Linking alone does not change any name. Otherwise the module only reads the instance and registers it as a reference.
+- **Link Symcon instance** (expand) – select the device's instance in Symcon (e.g. from a Shelly module), jump to it with **Open**. **"Take over the name of the instance"** puts its name into the field above; with "Rename the Shelly" it then goes into the device. Linking alone does not change any name. The overview shows the linked instance in the **"Instance"** column; a click on it sets the button **"Open linked instance"** below the list to that instance – the button then jumps straight to it. Otherwise the module only reads the instance and registers it as a reference.
 
 **"Done" messages:** "Updated (from …)" and "name changed" stay in the overview **permanently** by default (until the next update of the device). If you do not want that, set under "Check, notification and display": **Show "done" messages for** 1 hour / 1 day / 1 week / permanently – after that time they disappear by themselves. To clear them right away use the row below the overview: **Clear "done" messages → "Selected"** (ticked devices) or **"All"**. The update history keeps everything.
 

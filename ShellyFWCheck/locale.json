@@ -205,7 +205,6 @@
             "%s: scheduled name not written – %s": "%s: vorgemerkter Name nicht geschrieben – %s",
             "Device": "Gerät",
             "Names: the best way is to name each Shelly in its web interface or with a click on its name in the overview (dialog \"Name & instance\") – then the name is the same everywhere. There you can also set a name that only applies in this module and link the Symcon instance of the device.": "Namen: Am besten jeden Shelly in seiner Weboberfläche oder per Klick auf seinen Namen in der Übersicht benennen (Dialog „Name & Instanz“) – dann ist der Name überall gleich. Dort lässt sich auch ein Name nur für dieses Modul setzen und die Symcon-Instanz des Geräts verknüpfen.",
-            "Tick the \"Select\" column, then press the matching button above. Scheduled battery devices (blue) keep their tick – unticking cancels the scheduled update right away. A click on the IP address opens the web interface of the device. Some updates run in several steps and then take a few minutes. A click on a name opens the dialog \"Name & instance\" for this device.": "Haken in der Spalte „Auswahl“ setzen, dann oben den passenden Knopf drücken. Vorgemerkte Batteriegeräte (blau) behalten ihren Haken – herausnehmen hebt die Vormerkung sofort auf. Ein Klick auf die IP-Adresse öffnet die Weboberfläche des Geräts. Manche Updates laufen in mehreren Schritten und dauern dann einige Minuten. Ein Klick auf einen Namen öffnet den Dialog „Name & Instanz“ für dieses Gerät.",
             "Name & instance …": "Name & Instanz …",
             "Name & instance": "Name & Instanz",
             "Symcon instance": "Symcon-Instanz",
@@ -244,7 +243,12 @@
             "\"Updated (from …)\" and \"name changed\" disappear from the overview after this time. The update history keeps everything.": "„Aktualisiert (von …)“ und „Name geändert“ verschwinden nach dieser Zeit aus der Übersicht. Der Update-Verlauf behält alles.",
             "Clear \"done\" messages (\"Updated\", \"name changed\"):": "Erledigt-Meldungen leeren („Aktualisiert“, „Name geändert“):",
             "Selected": "Ausgewählte",
-            "All": "Alle"
+            "All": "Alle",
+            "Tick the \"Select\" column, then press the matching button above. Scheduled battery devices (blue) keep their tick – unticking cancels the scheduled update right away. A click on the IP address opens the web interface of the device. Some updates run in several steps and then take a few minutes. A click on a name opens the dialog \"Name & instance\" for this device. A click on an entry in the \"Instance\" column sets the button \"Open linked instance\" below the list to that Symcon instance.": "Haken in der Spalte „Auswahl“ setzen, dann oben den passenden Knopf drücken. Vorgemerkte Batteriegeräte (blau) behalten ihren Haken – herausnehmen hebt die Vormerkung sofort auf. Ein Klick auf die IP-Adresse öffnet die Weboberfläche des Geräts. Manche Updates laufen in mehreren Schritten und dauern dann einige Minuten. Ein Klick auf einen Namen öffnet den Dialog „Name & Instanz“ für dieses Gerät. Ein Klick auf einen Eintrag in der Spalte „Instanz“ stellt den Knopf „Verknüpfte Instanz öffnen“ unter der Liste auf diese Symcon-Instanz.",
+            "Instance": "Instanz",
+            "Open linked instance": "Verknüpfte Instanz öffnen",
+            "Open \"%s\"": "„%s“ öffnen",
+            "No Symcon instance linked": "Keine Symcon-Instanz verknüpft"
         }
     }
 }

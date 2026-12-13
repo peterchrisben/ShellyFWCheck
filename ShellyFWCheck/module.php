@@ -241,6 +241,9 @@ class ShellyFWCheck extends IPSModule
                     $this->UpdateAll();
                 }
                 break;
+            case 'PickInstance':
+                $this->PickInstance((string) $Value);
+                break;
             case 'ClearDone':
                 $this->ClearDone((string) $Value);
                 break;
@@ -705,6 +708,20 @@ class ShellyFWCheck extends IPSModule
         $text = $this->GetBuffer('PendingResult');
         $this->SetBuffer('PendingResult', '');
         return $text !== '' ? date('H:i:s') . '  ' . $text : '';
+    }
+
+    /** Klick auf eine Zeile bzw. die Spalte „Instanz“ der Übersicht: Knopf unter der Liste auf die verknüpfte Symcon-Instanz dieses Geräts stellen. */
+    private function PickInstance(string $host): void
+    {
+        $inst = 0;
+        foreach ($this->DeviceRows() as $row) {
+            if ($this->HostKey($row['Host']) === $this->HostKey($host)) {
+                $inst = $row['Instance'] >= 10000 && IPS_InstanceExists($row['Instance']) ? $row['Instance'] : 0;
+            }
+        }
+        $this->UpdateFormField('OpenInstance', 'objectID', $inst);
+        $this->UpdateFormField('OpenInstance', 'enabled', $inst > 0);
+        $this->UpdateFormField('OpenInstance', 'caption', $inst > 0 ? $this->T('Open "%s"', IPS_GetName($inst)) : $this->T('No Symcon instance linked'));
     }
 
     /** Installierte Version des Moduls, z. B. „Shelly Firmware-Check 1.0 (Build 25)“ – leer, falls Symcon sie nicht liefert. */
@@ -2673,6 +2690,7 @@ class ShellyFWCheck extends IPSModule
                 'Available' => $e['avail'],
                 'Auto'      => $this->AutoText($e),
                 'Auth'      => $this->AuthText($e),
+                'Inst'      => $row['Instance'] >= 10000 && IPS_InstanceExists($row['Instance']) ? IPS_GetName($row['Instance']) : '',
                 'State'     => $this->StateText($e) . $this->NameSuffix($e),
                 'rowColor'  => $colors[$this->RowKind($e)]
             ];

@@ -2,6 +2,11 @@
 
 ## Version 1.0
 
+### Build 42 (13.12.2026)
+
+#### Neu
+- Übersicht mit Spalte **„Instanz“** (Name der verknüpften Symcon-Instanz). Ein Klick darauf stellt den Knopf **„Verknüpfte Instanz öffnen“** unter der Liste auf diese Instanz – der Knopf springt direkt hin, ohne Umweg über den Dialog.
+
 ### Build 41 (13.12.2026)
 
 #### Geändert
