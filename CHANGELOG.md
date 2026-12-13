@@ -2,10 +2,18 @@
 
 ## Version 1.0
 
+### Build 41 (13.12.2026)
+
+#### Geändert
+- „Erledigt-Meldungen anzeigen für“ steht standardmäßig auf **dauerhaft** – so, wie es bisher war. Wer die Meldungen nach 1 Stunde / 1 Tag / 1 Woche loswerden will, stellt es um; von Hand leeren geht jederzeit.
+
+#### Behoben
+- Nach dem Update auf Build 40 waren alle „Aktualisiert“-Meldungen sofort weg. Meldungen aus älteren Builds bekommen jetzt beim Modul-Update den Zeitpunkt „jetzt“ – wird später eine Zeit eingestellt, laufen sie ab dann ab.
+
 ### Build 40 (13.12.2026)
 
 #### Neu
-- **Erledigt-Meldungen laufen ab:** „Aktualisiert (von …)“ und „Name geändert“ verschwinden nach einer einstellbaren Zeit aus der Übersicht (und der Variable „Übersicht“). Einstellung unter „Prüfung, Nachricht und Anzeige“: **Erledigt-Meldungen anzeigen für** 1 Stunde / 1 Tag (Standard) / 1 Woche / dauerhaft. Meldungen aus älteren Builds haben keinen Zeitpunkt und gelten als abgelaufen. Der Update-Verlauf behält alles.
+- **Erledigt-Meldungen laufen ab:** „Aktualisiert (von …)“ und „Name geändert“ verschwinden nach einer einstellbaren Zeit aus der Übersicht (und der Variable „Übersicht“). Einstellung unter „Prüfung, Nachricht und Anzeige“: **Erledigt-Meldungen anzeigen für** 1 Stunde / 1 Tag / 1 Woche / dauerhaft (Standard seit Build 41: dauerhaft). Meldungen aus älteren Builds: siehe Build 41. Der Update-Verlauf behält alles.
 - **Erledigt-Meldungen leeren** unter der Übersicht: „Ausgewählte“ (angehakte Geräte) oder „Alle“.
 - Batteriegeräte: Ein vorgemerkter Name steht mit Namen im Status („Name „…“ vorgemerkt“, Zeile blau); nach dem Aufwachen steht dort „Name geändert (Uhrzeit)“ (grün).
 

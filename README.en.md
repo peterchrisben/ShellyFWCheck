@@ -4,7 +4,7 @@
 
 Firmware overview and updates for Shelly devices in Symcon: **one instance shows the installed and the available firmware of all your Shellys** and starts updates at the push of a button – for a single device, a selection or all of them. Everything runs locally via the devices themselves, without the Shelly app and without a cloud account.
 
-Current version: 1.0 (Build 40)
+Current version: 1.0 (Build 41)
 
 **Checking changes nothing. Updates only start when you press a button and confirm, never on their own.**
 
@@ -49,7 +49,7 @@ If a device has a different password: under "Manage devices" tick **Own PW** in 
   - **Rename the Symcon instance** – the linked instance gets the same name. Only visible if an instance is linked.
 - **Link Symcon instance** (expand) – select the device's instance in Symcon (e.g. from a Shelly module), jump to it with **Open**. **"Take over the name of the instance"** puts its name into the field above; with "Rename the Shelly" it then goes into the device. Linking alone does not change any name. Otherwise the module only reads the instance and registers it as a reference.
 
-**"Done" messages:** "Updated (from …)" and "name changed" disappear from the overview by themselves after an adjustable time – under "Check, notification and display": **Show "done" messages for** 1 hour / 1 day (default) / 1 week / permanently. To clear them right away use the row below the overview: **Clear "done" messages → "Selected"** (ticked devices) or **"All"**. The update history keeps everything.
+**"Done" messages:** "Updated (from …)" and "name changed" stay in the overview **permanently** by default (until the next update of the device). If you do not want that, set under "Check, notification and display": **Show "done" messages for** 1 hour / 1 day / 1 week / permanently – after that time they disappear by themselves. To clear them right away use the row below the overview: **Clear "done" messages → "Selected"** (ticked devices) or **"All"**. The update history keeps everything.
 
 Emptying the field and applying discards a module-only name or a scheduled name – the name from the Shelly applies again. Names that are only set in the Shelly app are stored in the cloud and are not visible to the module.
 

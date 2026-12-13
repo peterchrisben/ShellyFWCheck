@@ -33,7 +33,7 @@ class ShellyFWCheck extends IPSModule
         $this->RegisterPropertyInteger('CheckInterval', 24);
         $this->RegisterPropertyInteger('UpdateGap', 20);
         $this->RegisterPropertyBoolean('ShowTable', true);
-        $this->RegisterPropertyInteger('DoneKeep', 24);   // Stunden, 0 = dauerhaft
+        $this->RegisterPropertyInteger('DoneKeep', 0);   // Stunden, 0 = dauerhaft (Standard – so war es immer)
         $this->RegisterPropertyBoolean('ContinueUpdates', true);
         $this->RegisterPropertyInteger('NotifyVisu', 0);
         $this->RegisterPropertyString('ScanRanges', '[]');
@@ -80,6 +80,7 @@ class ShellyFWCheck extends IPSModule
         }
 
         $this->MigrateNames();
+        $this->StampDone();
         $wake = $this->SyncReferences();
         // Wach-Signal: wird die Variable aktualisiert, ist das Batteriegerät gerade wach
         foreach ($this->GetMessageList() as $sender => $messages) {
@@ -2393,11 +2394,38 @@ class ShellyFWCheck extends IPSModule
         return count($args) > 0 ? vsprintf($text, $args) : $text;
     }
 
-    /** Erledigt-Meldung noch anzeigen? Einstellung „Erledigt-Meldungen anzeigen für“ (Stunden, 0 = dauerhaft); ohne Zeitpunkt (vor Build 40) gilt sie als abgelaufen. */
+    /** Erledigt-Meldung noch anzeigen? Einstellung „Erledigt-Meldungen anzeigen für“ (Stunden, 0 = dauerhaft); ohne Zeitpunkt bleibt sie stehen, bis StampDone() ihn nachträgt. */
     private function DoneFresh(int $ts): bool
     {
         $hours = $this->ReadPropertyInteger('DoneKeep');
-        return $hours <= 0 || ($ts > 0 && time() - $ts <= $hours * 3600);
+        return $hours <= 0 || $ts <= 0 || time() - $ts <= $hours * 3600;
+    }
+
+    /**
+     * „Aktualisiert“-Meldungen aus Builds vor 40 haben keinen Zeitpunkt: einmalig „jetzt“ eintragen,
+     * damit sie nach dem Modul-Update nicht sofort verschwinden, sondern ab jetzt die eingestellte Zeit stehen bleiben.
+     */
+    private function StampDone(): void
+    {
+        $lock = 'ShellyFWCheck' . $this->InstanceID . '_State';
+        $locked = IPS_SemaphoreEnter($lock, 5000);
+        try {
+            $state = json_decode($this->ReadAttributeString('State'), true);
+            $changed = false;
+            foreach (is_array($state) ? $state : [] as $k => $e) {
+                if (is_array($e) && $this->NoteIsDone((string) ($e['note'] ?? '')) && (int) ($e['note_ts'] ?? 0) <= 0) {
+                    $state[$k]['note_ts'] = time();
+                    $changed = true;
+                }
+            }
+            if ($changed) {
+                $this->WriteAttributeString('State', json_encode($state));
+            }
+        } finally {
+            if ($locked) {
+                IPS_SemaphoreLeave($lock);
+            }
+        }
     }
 
     /** Zusatz zum Status: vorgemerkter bzw. beim Aufwachen geschriebener Name. */
