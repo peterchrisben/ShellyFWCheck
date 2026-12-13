@@ -277,7 +277,9 @@ class ShellyFWCheck extends IPSModule
                 $this->NamesPreview((string) $Value);
                 break;
             case 'NamesApply':
-                $this->AlignNames($this->GetBuffer('Selected') ?: '[]', (string) $Value);
+                // aus dem Popup: Richtung und die Namen aus der Spalte „Neuer Name“ (je IP-Adresse)
+                $v = json_decode((string) $Value, true);
+                $this->ApplyNames($this->GetBuffer('Selected') ?: '[]', (string) ($v['dir'] ?? ''), is_array($v['names'] ?? null) ? $v['names'] : null);
                 break;
             default:
                 throw new Exception('Invalid ident: ' . $Ident);
@@ -319,6 +321,12 @@ class ShellyFWCheck extends IPSModule
      */
     public function AlignNames(string $Hosts, string $Direction): int
     {
+        return $this->ApplyNames($Hosts, $Direction, null);
+    }
+
+    /** @param array<string,string>|null $names Namen aus der Spalte „Neuer Name“ des Popups (IP-Adresse => Name), null = Vorschläge */
+    private function ApplyNames(string $Hosts, string $Direction, ?array $names): int
+    {
         $Direction = strtolower($Direction);
         if (!in_array($Direction, ['device', 'instance'], true)) {
             $this->UpdateFormField('NamesResult', 'caption', $this->T('Please choose a direction first.'));
@@ -330,7 +338,7 @@ class ShellyFWCheck extends IPSModule
             return 0;
         }
         try {
-            $plan = $this->NamesPlan($Hosts, $Direction);
+            $plan = $this->NamesPlan($Hosts, $Direction, $names);
             $done = 0;
             $failed = [];
             if ($Direction === 'device') {
@@ -351,7 +359,7 @@ class ShellyFWCheck extends IPSModule
                             $state[$k]['name'] = $this->ShownName($plan[$k]['row'], $plan[$k]['new']);
                             $this->SendDebug('Namen', $plan[$k]['row']['Host'] . ': Gerätename → ' . $plan[$k]['new'], 0);
                         } else {
-                            $failed[] = $plan[$k]['old'] . ' (' . ($res['err'] === 'offline' ? $this->T('not reachable') : $res['msg']) . ')';
+                            $failed[] = ($plan[$k]['e']['name'] !== '' ? $plan[$k]['e']['name'] : $plan[$k]['row']['Host']) . ' (' . ($res['err'] === 'offline' ? $this->T('not reachable') : $res['msg']) . ')';
                         }
                     }
                     $this->SaveState($orig, $state);
@@ -386,19 +394,26 @@ class ShellyFWCheck extends IPSModule
     {
         $plan = in_array($direction, ['device', 'instance'], true) ? $this->NamesPlan($this->GetBuffer('Selected') ?: '[]', $direction) : [];
         $todo = count(array_filter($plan, fn (array $p): bool => $p['todo']));
+        $can = count(array_filter($plan, fn (array $p): bool => $p['can']));
         $this->UpdateFormField('NamesPreview', 'values', json_encode($this->NamesRows($plan)));
-        $this->UpdateFormField('NamesApply', 'enabled', $todo > 0);
-        $this->UpdateFormField('NamesResult', 'caption', $plan === [] ? '' : ($todo > 0 ? $this->T('%d name(s) will be changed.', $todo) : $this->T('Nothing to change.')));
+        $this->UpdateFormField('NamesApply', 'enabled', $can > 0);
+        $this->UpdateFormField('NamesResult', 'caption', $plan === [] ? '' : ($todo > 0 ? $this->T('%d name(s) will be changed.', $todo)
+            : ($can > 0 ? $this->T('Nothing to change yet – names can be entered or changed in the column "New name".') : $this->T('Nothing to change.'))));
     }
 
     /**
-     * Was beim Abgleich passiert, je Gerät: alter und neuer Name, ob etwas zu tun ist, sonst der Grund.
-     * @return array<string,array{row:array,e:array,old:string,new:string,todo:bool,note:string}>
+     * Was beim Abgleich passiert, je Gerät: jetziger und neuer Name, ob geändert wird (todo), ob überhaupt geändert
+     * werden könnte (can – dann ist „Neuer Name“ sinnvoll), sonst der Grund. $names: Eingaben aus dem Popup (IP => Name).
+     * @return array<string,array{row:array,e:array,old:string,new:string,todo:bool,can:bool,note:string}>
      */
-    private function NamesPlan(string $hosts, string $direction): array
+    private function NamesPlan(string $hosts, string $direction, ?array $names = null): array
     {
         $list = json_decode($hosts, true);
         $only = is_array($list) && count($list) > 0 ? array_map([$this, 'HostKey'], array_map('strval', $list)) : null;
+        $typed = [];
+        foreach ($names ?? [] as $host => $name) {
+            $typed[$this->HostKey((string) $host)] = trim((string) $name);
+        }
         $state = $this->ReadState();
         $plan = [];
         foreach ($this->ActiveRows() as $row) {
@@ -409,34 +424,36 @@ class ShellyFWCheck extends IPSModule
             $e = $state[$k] ?? $this->EmptyEntry();
             $dev = $e['devname'] !== $e['id'] ? $e['devname'] : '';   // ohne Namen im Gerät steht dort die ID
             $inst = $row['Instance'] >= 10000 && IPS_InstanceExists($row['Instance']) ? $row['Instance'] : 0;
-            $p = ['row' => $row, 'e' => $e, 'old' => '', 'new' => '', 'todo' => false, 'note' => ''];
+            $p = ['row' => $row, 'e' => $e, 'old' => '', 'new' => '', 'todo' => false, 'can' => false, 'note' => ''];
             if ($direction === 'device') {
                 $p['old'] = $dev;
-                $p['new'] = $row['OwnName'] !== '' ? $row['OwnName'] : ($inst > 0 ? trim(IPS_GetName($inst)) : '');
+                $p['new'] = $typed[$k] ?? ($row['OwnName'] !== '' ? $row['OwnName'] : ($inst > 0 ? trim(IPS_GetName($inst)) : ''));
                 if ($e['id'] === '' || $e['gen'] < 2) {
                     $p['note'] = $this->T('not checked yet');
-                } elseif ($p['new'] === '') {
-                    $p['note'] = $this->T('no own name and no linked instance');
-                } elseif ($p['new'] === $dev) {
-                    $p['note'] = $this->T('already the same');
                 } elseif ($e['err'] === 'sleep') {
                     $p['note'] = $this->T('asleep – battery devices only answer when awake');
                 } elseif (!$e['online']) {
                     $p['note'] = $this->T('not reachable');
                 } else {
-                    $p['todo'] = true;
+                    $p['can'] = true;
                 }
             } else {
                 $p['old'] = $inst > 0 ? IPS_GetName($inst) : '';
-                $p['new'] = $dev;
+                $p['new'] = $typed[$k] ?? $dev;
                 if ($inst === 0) {
                     $p['note'] = $this->T('no linked instance');
-                } elseif ($dev === '') {
-                    $p['note'] = $this->T('the device has no name');
+                } else {
+                    $p['can'] = true;
+                }
+            }
+            if ($p['can']) {
+                if ($p['new'] === '') {
+                    $p['note'] = $this->T('enter a name');
                 } elseif ($p['new'] === $p['old']) {
                     $p['note'] = $this->T('already the same');
                 } else {
                     $p['todo'] = true;
+                    $p['note'] = $this->T('will be changed');
                 }
             }
             $plan[$k] = $p;
@@ -450,8 +467,11 @@ class ShellyFWCheck extends IPSModule
         foreach ($plan as $p) {
             $rows[] = [
                 'Device'   => $p['e']['name'] !== '' ? $p['e']['name'] : $p['row']['Host'],
-                'Change'   => $p['todo'] ? ($p['old'] !== '' ? $p['old'] : '–') . ' → ' . $p['new'] : '',
-                'Note'     => $p['todo'] ? $this->T('will be changed') : $p['note'],
+                'Host'     => $p['row']['Host'],
+                'Current'  => $p['old'] !== '' ? $p['old'] : '–',
+                'NewName'  => $p['new'],
+                'Note'     => $p['note'],
+                'editable' => $p['can'],
                 'rowColor' => $p['todo'] ? '#C0FFC0' : ''
             ];
         }

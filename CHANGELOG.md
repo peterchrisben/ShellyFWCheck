@@ -2,6 +2,12 @@
 
 ## Version 1.0
 
+### Build 35 (13.12.2026)
+
+#### Geändert
+- „Namen abgleichen“: Die Liste zeigt je Gerät IP-Adresse, jetzigen Namen und in der Spalte **„Neuer Name“** den Vorschlag – dort lässt sich jeder Name eintragen oder ändern, auch für Geräte ohne eigenen Namen und ohne Verknüpfung (z. B. ein IR Controller ohne Namen). Übernommen wird, was in „Neuer Name“ steht.
+- Knopf „Namen abgleichen …“ steht jetzt in der ersten Knopfreihe; „Symcon-Instanz öffnen“ wieder allein unter der Übersicht.
+
 ### Build 34 (13.12.2026)
 
 #### Neu

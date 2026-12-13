@@ -4,7 +4,7 @@
 
 Firmware overview and updates for Shelly devices in Symcon: **one instance shows the installed and the available firmware of all your Shellys** and starts updates at the push of a button – for a single device, a selection or all of them. Everything runs locally via the devices themselves, without the Shelly app and without a cloud account.
 
-Current version: 1.0 (Build 34)
+Current version: 1.0 (Build 35)
 
 **Checking changes nothing. Updates only start when you press a button and confirm, never on their own.**
 
@@ -48,11 +48,11 @@ If a device has a different password: under "Manage devices" tick **Own PW** in 
 
 Order: own name before instance name before name in the device. If both are empty, the name from the device is used.
 
-**Align names …** (button below the overview) opens a window with two directions:
+**Align names …** (button in the first row above the overview) opens a window with two directions:
 - **Write the names into the Shellys:** the name in the module (own name or name of the linked instance) becomes the device name in the Shelly – so many devices can be named correctly in one go; afterwards the name is also shown in the Shelly app and everywhere else.
 - **Name the Symcon instances after the Shelly:** linked Symcon instances get the name from the device.
 
-This applies to the ticked devices of the overview, without ticks to all. After choosing the direction, a preview shows "old → new" for each device or why it is skipped (already the same, asleep, not linked …). Nothing is changed until **Apply** is pressed and confirmed. Instances are only renamed if they were linked in the column "Symcon instance". By script: `SFW_AlignNames($id, '[]', 'device')` or `'instance'`.
+This applies to the ticked devices of the overview, without ticks to all. After choosing the direction, a list shows the current name of each device and the suggestion in the column **"New name"**. Every name can also be entered or changed there – e.g. for a device without an own name and without a link. Skipped devices are listed with the reason (already the same, asleep, not linked …). Nothing is changed until **Apply** is pressed and confirmed. Instances are only renamed if they were linked in the column "Symcon instance". By script: `SFW_AlignNames($id, '[]', 'device')` or `'instance'`.
 
 ## Operation
 

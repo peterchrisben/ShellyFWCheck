@@ -4,7 +4,7 @@
 
 Firmware-Übersicht und Updates für Shelly-Geräte in Symcon: **eine Instanz zeigt für alle Shellys die installierte und die verfügbare Firmware** und startet Updates auf Knopfdruck – einzeln, für eine Auswahl oder für alle. Alles läuft lokal über die Geräte selbst, ohne Shelly-App und ohne Cloud-Konto.
 
-Aktuelle Version: 1.0 (Build 34)
+Aktuelle Version: 1.0 (Build 35)
 
 **Prüfen verändert nichts. Updates starten nur auf Knopfdruck mit Rückfrage, nie automatisch.**
 
@@ -48,11 +48,11 @@ Hat ein Gerät ein anderes Passwort: unter „Geräte verwalten“ in seiner Zei
 
 Reihenfolge: eigener Name vor Instanzname vor Name im Gerät. Bleibt beides leer, gilt der Name aus dem Gerät.
 
-**Namen abgleichen …** (Knopf unter der Übersicht) öffnet ein Fenster mit zwei Richtungen:
+**Namen abgleichen …** (Knopf in der ersten Reihe über der Übersicht) öffnet ein Fenster mit zwei Richtungen:
 - **Namen in die Shellys schreiben:** Der Name im Modul (eigener Name oder Name der verknüpften Instanz) wird zum Gerätenamen im Shelly – so lassen sich viele Geräte in einem Rutsch richtig benennen, danach steht der Name auch in der Shelly-App und überall sonst.
 - **Symcon-Instanzen nach dem Shelly benennen:** Verknüpfte Symcon-Instanzen bekommen den Namen aus dem Gerät.
 
-Das gilt für die angehakten Geräte der Übersicht, ohne Haken für alle. Nach der Wahl der Richtung zeigt eine Vorschau je Gerät „alt → neu“ oder den Grund, warum es übersprungen wird (schon gleich, schläft, keine Verknüpfung …). Geändert wird erst mit **Übernehmen** und Rückfrage. Instanzen werden nur umbenannt, wenn sie in der Spalte „Symcon-Instanz“ selbst verknüpft wurden. Per Skript: `SFW_AlignNames($id, '[]', 'device')` bzw. `'instance'`.
+Das gilt für die angehakten Geräte der Übersicht, ohne Haken für alle. Nach der Wahl der Richtung zeigt eine Liste je Gerät den jetzigen Namen und in der Spalte **„Neuer Name“** den Vorschlag. Dort lässt sich jeder Name auch eintragen oder ändern – z. B. für ein Gerät ohne eigenen Namen und ohne Verknüpfung. Übersprungene Geräte stehen mit Grund da (schon gleich, schläft, keine Verknüpfung …). Geändert wird erst mit **Übernehmen** und Rückfrage. Instanzen werden nur umbenannt, wenn sie in der Spalte „Symcon-Instanz“ selbst verknüpft wurden. Per Skript: `SFW_AlignNames($id, '[]', 'device')` bzw. `'instance'`.
 
 ## Bedienung
 

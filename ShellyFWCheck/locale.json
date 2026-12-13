@@ -199,8 +199,6 @@
             "– please choose –": "– bitte wählen –",
             "Write the names into the Shellys": "Namen in die Shellys schreiben",
             "Name the Symcon instances after the Shelly": "Symcon-Instanzen nach dem Shelly benennen",
-            "Into the Shellys: the name shown in the module (own name or name of the linked Symcon instance) becomes the device name – then it is the same in the Shelly app and everywhere else. Instances: linked Symcon instances get the name from the device.": "In die Shellys: Der Name im Modul (eigener Name oder Name der verknüpften Symcon-Instanz) wird zum Gerätenamen – dann steht er auch in der Shelly-App und überall sonst gleich. Instanzen: Verknüpfte Symcon-Instanzen bekommen den Namen aus dem Gerät.",
-            "Change": "Änderung",
             "Note": "Hinweis",
             "Apply": "Übernehmen",
             "Change the names now?": "Namen jetzt ändern?",
@@ -211,12 +209,15 @@
             "%d name(s) will be changed.": "%d Name(n) werden geändert.",
             "Nothing to change.": "Nichts zu ändern.",
             "not checked yet": "noch nicht geprüft",
-            "no own name and no linked instance": "kein eigener Name und keine verknüpfte Instanz",
             "already the same": "schon gleich",
             "asleep – battery devices only answer when awake": "schläft – Batteriegeräte antworten nur wach",
             "no linked instance": "keine verknüpfte Instanz",
-            "the device has no name": "Gerät hat keinen Namen",
-            "will be changed": "wird geändert"
+            "will be changed": "wird geändert",
+            "Now": "Jetzt",
+            "New name": "Neuer Name",
+            "enter a name": "Namen eintragen",
+            "Into the Shellys: the name in the module (own name or name of the linked Symcon instance) is suggested as the new device name – then it is the same in the Shelly app and everywhere else. Instances: linked Symcon instances get the name from the device. Every name can be entered or changed in the column \"New name\" before applying.": "In die Shellys: Der Name im Modul (eigener Name oder Name der verknüpften Symcon-Instanz) wird als neuer Gerätename vorgeschlagen – dann steht er auch in der Shelly-App und überall sonst gleich. Instanzen: Verknüpfte Symcon-Instanzen bekommen den Namen aus dem Gerät. Jeder Name lässt sich vor dem Übernehmen in der Spalte „Neuer Name“ eintragen oder ändern.",
+            "Nothing to change yet – names can be entered or changed in the column \"New name\".": "Noch nichts zu ändern – Namen lassen sich in der Spalte „Neuer Name“ eintragen oder ändern."
         }
     }
 }
