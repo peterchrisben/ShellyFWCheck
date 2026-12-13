@@ -273,6 +273,12 @@ class ShellyFWCheck extends IPSModule
             case 'PickRow':
                 $this->PickRow((string) $Value);
                 break;
+            case 'NamesPreview':
+                $this->NamesPreview((string) $Value);
+                break;
+            case 'NamesApply':
+                $this->AlignNames($this->GetBuffer('Selected') ?: '[]', (string) $Value);
+                break;
             default:
                 throw new Exception('Invalid ident: ' . $Ident);
         }
@@ -299,6 +305,157 @@ class ShellyFWCheck extends IPSModule
         $this->FillForm($form['elements'], $fill);
         $this->FillForm($form['actions'], $fill);
         return json_encode($form);
+    }
+
+    // ------------------------------------------------------- Namen abgleichen
+
+    /**
+     * Namen abgleichen für die angehakten Geräte (leere Liste = alle).
+     * $Direction 'device': angezeigter Name (eigener Name oder Name der verknüpften Instanz) wird Gerätename im Shelly.
+     * $Direction 'instance': verknüpfte Symcon-Instanzen bekommen den Gerätenamen aus dem Shelly.
+     * Instanznamen gehören dem Benutzer – geändert wird nur auf seinen ausdrücklichen Befehl (Knopf im Popup oder Skript)
+     * und nur bei Instanzen, die er selbst verknüpft hat.
+     * @return int Anzahl geänderter Namen
+     */
+    public function AlignNames(string $Hosts, string $Direction): int
+    {
+        $Direction = strtolower($Direction);
+        if (!in_array($Direction, ['device', 'instance'], true)) {
+            $this->UpdateFormField('NamesResult', 'caption', $this->T('Please choose a direction first.'));
+            return 0;
+        }
+        $key = 'ShellyFWCheck' . $this->InstanceID . '_Check';
+        if (!IPS_SemaphoreEnter($key, 60000)) {
+            $this->UpdateFormField('NamesResult', 'caption', $this->T('A check is running right now – please try again in a moment.'));
+            return 0;
+        }
+        try {
+            $plan = $this->NamesPlan($Hosts, $Direction);
+            $done = 0;
+            $failed = [];
+            if ($Direction === 'device') {
+                $calls = [];
+                foreach ($plan as $k => $p) {
+                    if ($p['todo']) {
+                        $calls[$k] = ['host' => $p['row']['Host'], 'timeout' => 10, 'password' => $this->PasswordFor($p['row']), 'auth' => $p['e']['auth'],
+                            'method' => 'Sys.SetConfig', 'params' => ['config' => ['device' => ['name' => $p['new']]]]];
+                    }
+                }
+                if (count($calls) > 0) {
+                    $state = $this->ReadState();
+                    $orig = $state;
+                    foreach ($this->RpcBatch($calls) as $k => $res) {
+                        if ($res['ok']) {
+                            $done++;
+                            $state[$k]['devname'] = $plan[$k]['new'];
+                            $state[$k]['name'] = $this->ShownName($plan[$k]['row'], $plan[$k]['new']);
+                            $this->SendDebug('Namen', $plan[$k]['row']['Host'] . ': Gerätename → ' . $plan[$k]['new'], 0);
+                        } else {
+                            $failed[] = $plan[$k]['old'] . ' (' . ($res['err'] === 'offline' ? $this->T('not reachable') : $res['msg']) . ')';
+                        }
+                    }
+                    $this->SaveState($orig, $state);
+                }
+            } else {
+                foreach ($plan as $p) {
+                    if ($p['todo']) {
+                        IPS_SetName($p['row']['Instance'], $p['new']);
+                        $done++;
+                    }
+                }
+            }
+            $text = $Direction === 'device'
+                ? $this->T('%d device name(s) written to the Shellys.', $done)
+                : $this->T('%d Symcon instance(s) renamed.', $done);
+            if (count($failed) > 0) {
+                $text .= ' ' . $this->T('Not changed: %s', implode(', ', $failed));
+            }
+            $this->LogMessage($text, KL_NOTIFY);
+            $this->UpdateFormField('NamesResult', 'caption', $text);
+            $this->UpdateFormField('NamesPreview', 'values', json_encode($this->NamesRows($this->NamesPlan($Hosts, $Direction))));
+            $this->UpdateFormField('NamesApply', 'enabled', false);
+            $this->RefreshForm();
+            return $done;
+        } finally {
+            IPS_SemaphoreLeave($key);
+        }
+    }
+
+    /** Popup „Namen abgleichen“: Vorschau für die gewählte Richtung (angehakte Geräte, ohne Haken alle). */
+    private function NamesPreview(string $direction): void
+    {
+        $plan = in_array($direction, ['device', 'instance'], true) ? $this->NamesPlan($this->GetBuffer('Selected') ?: '[]', $direction) : [];
+        $todo = count(array_filter($plan, fn (array $p): bool => $p['todo']));
+        $this->UpdateFormField('NamesPreview', 'values', json_encode($this->NamesRows($plan)));
+        $this->UpdateFormField('NamesApply', 'enabled', $todo > 0);
+        $this->UpdateFormField('NamesResult', 'caption', $plan === [] ? '' : ($todo > 0 ? $this->T('%d name(s) will be changed.', $todo) : $this->T('Nothing to change.')));
+    }
+
+    /**
+     * Was beim Abgleich passiert, je Gerät: alter und neuer Name, ob etwas zu tun ist, sonst der Grund.
+     * @return array<string,array{row:array,e:array,old:string,new:string,todo:bool,note:string}>
+     */
+    private function NamesPlan(string $hosts, string $direction): array
+    {
+        $list = json_decode($hosts, true);
+        $only = is_array($list) && count($list) > 0 ? array_map([$this, 'HostKey'], array_map('strval', $list)) : null;
+        $state = $this->ReadState();
+        $plan = [];
+        foreach ($this->ActiveRows() as $row) {
+            $k = $this->HostKey($row['Host']);
+            if ($only !== null && !in_array($k, $only, true)) {
+                continue;
+            }
+            $e = $state[$k] ?? $this->EmptyEntry();
+            $dev = $e['devname'] !== $e['id'] ? $e['devname'] : '';   // ohne Namen im Gerät steht dort die ID
+            $inst = $row['Instance'] >= 10000 && IPS_InstanceExists($row['Instance']) ? $row['Instance'] : 0;
+            $p = ['row' => $row, 'e' => $e, 'old' => '', 'new' => '', 'todo' => false, 'note' => ''];
+            if ($direction === 'device') {
+                $p['old'] = $dev;
+                $p['new'] = $row['OwnName'] !== '' ? $row['OwnName'] : ($inst > 0 ? trim(IPS_GetName($inst)) : '');
+                if ($e['id'] === '' || $e['gen'] < 2) {
+                    $p['note'] = $this->T('not checked yet');
+                } elseif ($p['new'] === '') {
+                    $p['note'] = $this->T('no own name and no linked instance');
+                } elseif ($p['new'] === $dev) {
+                    $p['note'] = $this->T('already the same');
+                } elseif ($e['err'] === 'sleep') {
+                    $p['note'] = $this->T('asleep – battery devices only answer when awake');
+                } elseif (!$e['online']) {
+                    $p['note'] = $this->T('not reachable');
+                } else {
+                    $p['todo'] = true;
+                }
+            } else {
+                $p['old'] = $inst > 0 ? IPS_GetName($inst) : '';
+                $p['new'] = $dev;
+                if ($inst === 0) {
+                    $p['note'] = $this->T('no linked instance');
+                } elseif ($dev === '') {
+                    $p['note'] = $this->T('the device has no name');
+                } elseif ($p['new'] === $p['old']) {
+                    $p['note'] = $this->T('already the same');
+                } else {
+                    $p['todo'] = true;
+                }
+            }
+            $plan[$k] = $p;
+        }
+        return $plan;
+    }
+
+    private function NamesRows(array $plan): array
+    {
+        $rows = [];
+        foreach ($plan as $p) {
+            $rows[] = [
+                'Device'   => $p['e']['name'] !== '' ? $p['e']['name'] : $p['row']['Host'],
+                'Change'   => $p['todo'] ? ($p['old'] !== '' ? $p['old'] : '–') . ' → ' . $p['new'] : '',
+                'Note'     => $p['todo'] ? $this->T('will be changed') : $p['note'],
+                'rowColor' => $p['todo'] ? '#C0FFC0' : ''
+            ];
+        }
+        return $rows;
     }
 
     /** Zeile der Übersicht angeklickt: Knopf „Instanz öffnen“ auf die verknüpfte Symcon-Instanz stellen. */

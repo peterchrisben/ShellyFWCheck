@@ -2,6 +2,11 @@
 
 ## Version 1.0
 
+### Build 34 (13.12.2026)
+
+#### Neu
+- Knopf **„Namen abgleichen …“** unter der Übersicht mit Fenster: **„Namen in die Shellys schreiben“** (eigener Name oder Name der verknüpften Instanz wird Gerätename im Shelly, `Sys.SetConfig`) oder **„Symcon-Instanzen nach dem Shelly benennen“** (nur selbst verknüpfte Instanzen). Gilt für die angehakten Geräte, ohne Haken für alle; Vorschau „alt → neu“ mit Grund für übersprungene Geräte, geändert wird erst mit „Übernehmen“ und Rückfrage. Per Skript `SFW_AlignNames($id, $Hosts, 'device' | 'instance')`.
+
 ### Build 33 (01.12.2026)
 
 #### Neu

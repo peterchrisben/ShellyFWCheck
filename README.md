@@ -4,7 +4,7 @@
 
 Firmware-Übersicht und Updates für Shelly-Geräte in Symcon: **eine Instanz zeigt für alle Shellys die installierte und die verfügbare Firmware** und startet Updates auf Knopfdruck – einzeln, für eine Auswahl oder für alle. Alles läuft lokal über die Geräte selbst, ohne Shelly-App und ohne Cloud-Konto.
 
-Aktuelle Version: 1.0 (Build 33)
+Aktuelle Version: 1.0 (Build 34)
 
 **Prüfen verändert nichts. Updates starten nur auf Knopfdruck mit Rückfrage, nie automatisch.**
 
@@ -47,6 +47,12 @@ Hat ein Gerät ein anderes Passwort: unter „Geräte verwalten“ in seiner Zei
 - **Symcon-Instanz:** die Instanz des Geräts in Symcon (z. B. aus dem Shelly-Modul) auswählen – dann wird ihr Name gezeigt. Ein Klick auf den Namen in der Übersicht stellt den Knopf **„Symcon-Instanz öffnen“** unter der Übersicht auf diese Instanz. Das Modul liest nur den Namen, an der Instanz ändert es nichts.
 
 Reihenfolge: eigener Name vor Instanzname vor Name im Gerät. Bleibt beides leer, gilt der Name aus dem Gerät.
+
+**Namen abgleichen …** (Knopf unter der Übersicht) öffnet ein Fenster mit zwei Richtungen:
+- **Namen in die Shellys schreiben:** Der Name im Modul (eigener Name oder Name der verknüpften Instanz) wird zum Gerätenamen im Shelly – so lassen sich viele Geräte in einem Rutsch richtig benennen, danach steht der Name auch in der Shelly-App und überall sonst.
+- **Symcon-Instanzen nach dem Shelly benennen:** Verknüpfte Symcon-Instanzen bekommen den Namen aus dem Gerät.
+
+Das gilt für die angehakten Geräte der Übersicht, ohne Haken für alle. Nach der Wahl der Richtung zeigt eine Vorschau je Gerät „alt → neu“ oder den Grund, warum es übersprungen wird (schon gleich, schläft, keine Verknüpfung …). Geändert wird erst mit **Übernehmen** und Rückfrage. Instanzen werden nur umbenannt, wenn sie in der Spalte „Symcon-Instanz“ selbst verknüpft wurden. Per Skript: `SFW_AlignNames($id, '[]', 'device')` bzw. `'instance'`.
 
 ## Bedienung
 
@@ -100,6 +106,7 @@ SFW_UpdateSelected($id, '["192.168.1.50","192.168.1.51"]'); // Updates für mehr
 SFW_UpdateAll($id);                     // alle verfügbaren Updates nacheinander starten, liefert die Anzahl
 SFW_Discover($id);                      // Gerätesuche (trägt nur ins offene Formular ein)
 SFW_SetAutoUpdate($id, '["192.168.1.50"]', 'stable'); // Auto-Update im Gerät: 'off', 'stable' oder 'beta'
+SFW_AlignNames($id, '[]', 'device');   // Namen abgleichen: 'device' = in die Shellys, 'instance' = verknüpfte Instanzen umbenennen ('[]' = alle)
 SFW_GetDevices($id);                    // Stand aller Geräte als JSON (name = angezeigter Name, deviceName = Name im Gerät, instance = verknüpfte Instanz, password = Weboberfläche mit Passwort geschützt)
 SFW_GetHistory($id);                    // Update-Verlauf als JSON (neueste zuerst); by: module, chain (Folge-Update), external (nicht über das Modul)
 ```

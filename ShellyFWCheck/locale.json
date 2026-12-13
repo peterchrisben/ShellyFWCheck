@@ -191,7 +191,32 @@
             "Tick the \"Select\" column, then press the matching button above. Scheduled battery devices (blue) keep their tick – unticking cancels the scheduled update right away. A click on the IP address opens the web interface of the device. Some updates run in several steps and then take a few minutes. A click on a name sets the button \"Open Symcon instance\" to the instance linked to that device.": "Haken in der Spalte „Auswahl“ setzen, dann oben den passenden Knopf drücken. Vorgemerkte Batteriegeräte (blau) behalten ihren Haken – herausnehmen hebt die Vormerkung sofort auf. Ein Klick auf die IP-Adresse öffnet die Weboberfläche des Geräts. Manche Updates laufen in mehreren Schritten und dauern dann einige Minuten. Ein Klick auf einen Namen stellt den Knopf „Symcon-Instanz öffnen“ auf die mit dem Gerät verknüpfte Instanz.",
             "yes": "ja",
             "none": "keins",
-            "%d without password": "%d ohne Passwort"
+            "%d without password": "%d ohne Passwort",
+            "Align names …": "Namen abgleichen …",
+            "Align names": "Namen abgleichen",
+            "Applies to the ticked devices in the overview – without ticks to all devices.": "Gilt für die angehakten Geräte der Übersicht – ohne Haken für alle Geräte.",
+            "Direction": "Richtung",
+            "– please choose –": "– bitte wählen –",
+            "Write the names into the Shellys": "Namen in die Shellys schreiben",
+            "Name the Symcon instances after the Shelly": "Symcon-Instanzen nach dem Shelly benennen",
+            "Into the Shellys: the name shown in the module (own name or name of the linked Symcon instance) becomes the device name – then it is the same in the Shelly app and everywhere else. Instances: linked Symcon instances get the name from the device.": "In die Shellys: Der Name im Modul (eigener Name oder Name der verknüpften Symcon-Instanz) wird zum Gerätenamen – dann steht er auch in der Shelly-App und überall sonst gleich. Instanzen: Verknüpfte Symcon-Instanzen bekommen den Namen aus dem Gerät.",
+            "Change": "Änderung",
+            "Note": "Hinweis",
+            "Apply": "Übernehmen",
+            "Change the names now?": "Namen jetzt ändern?",
+            "Please choose a direction first.": "Bitte zuerst eine Richtung wählen.",
+            "%d device name(s) written to the Shellys.": "%d Gerätename(n) in die Shellys geschrieben.",
+            "%d Symcon instance(s) renamed.": "%d Symcon-Instanz(en) umbenannt.",
+            "Not changed: %s": "Nicht geändert: %s",
+            "%d name(s) will be changed.": "%d Name(n) werden geändert.",
+            "Nothing to change.": "Nichts zu ändern.",
+            "not checked yet": "noch nicht geprüft",
+            "no own name and no linked instance": "kein eigener Name und keine verknüpfte Instanz",
+            "already the same": "schon gleich",
+            "asleep – battery devices only answer when awake": "schläft – Batteriegeräte antworten nur wach",
+            "no linked instance": "keine verknüpfte Instanz",
+            "the device has no name": "Gerät hat keinen Namen",
+            "will be changed": "wird geändert"
         }
     }
 }

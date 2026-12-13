@@ -4,7 +4,7 @@
 
 Firmware overview and updates for Shelly devices in Symcon: **one instance shows the installed and the available firmware of all your Shellys** and starts updates at the push of a button – for a single device, a selection or all of them. Everything runs locally via the devices themselves, without the Shelly app and without a cloud account.
 
-Current version: 1.0 (Build 33)
+Current version: 1.0 (Build 34)
 
 **Checking changes nothing. Updates only start when you press a button and confirm, never on their own.**
 
@@ -47,6 +47,12 @@ If a device has a different password: under "Manage devices" tick **Own PW** in 
 - **Symcon instance:** select the device's instance in Symcon (e.g. from the Shelly module) – then its name is shown. A click on the name in the overview sets the button **"Open Symcon instance"** below the overview to this instance. The module only reads the name, it does not change anything in the instance.
 
 Order: own name before instance name before name in the device. If both are empty, the name from the device is used.
+
+**Align names …** (button below the overview) opens a window with two directions:
+- **Write the names into the Shellys:** the name in the module (own name or name of the linked instance) becomes the device name in the Shelly – so many devices can be named correctly in one go; afterwards the name is also shown in the Shelly app and everywhere else.
+- **Name the Symcon instances after the Shelly:** linked Symcon instances get the name from the device.
+
+This applies to the ticked devices of the overview, without ticks to all. After choosing the direction, a preview shows "old → new" for each device or why it is skipped (already the same, asleep, not linked …). Nothing is changed until **Apply** is pressed and confirmed. Instances are only renamed if they were linked in the column "Symcon instance". By script: `SFW_AlignNames($id, '[]', 'device')` or `'instance'`.
 
 ## Operation
 
@@ -102,6 +108,7 @@ SFW_UpdateSelected($id, '["192.168.1.50","192.168.1.51"]'); // start updates for
 SFW_UpdateAll($id);                     // start all available updates one after another, returns the number
 SFW_Discover($id);                      // device search (only fills the open form)
 SFW_SetAutoUpdate($id, '["192.168.1.50"]', 'stable'); // auto update in the device: 'off', 'stable' or 'beta'
+SFW_AlignNames($id, '[]', 'device');   // align names: 'device' = into the Shellys, 'instance' = rename linked instances ('[]' = all)
 SFW_GetDevices($id);                    // state of all devices as JSON (name = shown name, deviceName = name in the device, instance = linked instance, password = web interface protected by a password)
 SFW_GetHistory($id);                    // update history as JSON (newest first); by: module, chain (follow-up update), external (not via the module)
 ```

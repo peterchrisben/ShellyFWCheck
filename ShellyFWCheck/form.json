@@ -374,11 +374,97 @@
             "onSelectionChanged": "IPS_RequestAction($id, 'PickRow', $Status['Host']);"
         },
         {
-            "type": "OpenObjectButton",
-            "name": "OpenInstance",
-            "caption": "Open Symcon instance",
-            "objectID": 0,
-            "enabled": false
+            "type": "RowLayout",
+            "items": [
+                {
+                    "type": "OpenObjectButton",
+                    "name": "OpenInstance",
+                    "caption": "Open Symcon instance",
+                    "objectID": 0,
+                    "enabled": false
+                },
+                {
+                    "type": "PopupButton",
+                    "name": "NamesButton",
+                    "caption": "Align names …",
+                    "popup": {
+                        "caption": "Align names",
+                        "items": [
+                            {
+                                "type": "Label",
+                                "caption": "Applies to the ticked devices in the overview – without ticks to all devices."
+                            },
+                            {
+                                "type": "Select",
+                                "name": "NamesDirection",
+                                "caption": "Direction",
+                                "width": "420px",
+                                "value": "",
+                                "options": [
+                                    {
+                                        "caption": "– please choose –",
+                                        "value": ""
+                                    },
+                                    {
+                                        "caption": "Write the names into the Shellys",
+                                        "value": "device"
+                                    },
+                                    {
+                                        "caption": "Name the Symcon instances after the Shelly",
+                                        "value": "instance"
+                                    }
+                                ],
+                                "onChange": "IPS_RequestAction($id, 'NamesPreview', $NamesDirection);"
+                            },
+                            {
+                                "type": "Label",
+                                "caption": "Into the Shellys: the name shown in the module (own name or name of the linked Symcon instance) becomes the device name – then it is the same in the Shelly app and everywhere else. Instances: linked Symcon instances get the name from the device."
+                            },
+                            {
+                                "type": "List",
+                                "name": "NamesPreview",
+                                "rowCount": 8,
+                                "add": false,
+                                "delete": false,
+                                "columns": [
+                                    {
+                                        "caption": "Device",
+                                        "name": "Device",
+                                        "width": "220px",
+                                        "add": ""
+                                    },
+                                    {
+                                        "caption": "Change",
+                                        "name": "Change",
+                                        "width": "auto",
+                                        "add": ""
+                                    },
+                                    {
+                                        "caption": "Note",
+                                        "name": "Note",
+                                        "width": "300px",
+                                        "add": ""
+                                    }
+                                ],
+                                "values": []
+                            },
+                            {
+                                "type": "Button",
+                                "name": "NamesApply",
+                                "caption": "Apply",
+                                "enabled": false,
+                                "confirm": "Change the names now?",
+                                "onClick": "IPS_RequestAction($id, 'NamesApply', $NamesDirection);"
+                            },
+                            {
+                                "type": "Label",
+                                "name": "NamesResult",
+                                "caption": ""
+                            }
+                        ]
+                    }
+                }
+            ]
         },
         {
             "type": "Label",
