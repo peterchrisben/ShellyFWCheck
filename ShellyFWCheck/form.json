@@ -445,20 +445,21 @@
                     },
                     {
                         "type": "Label",
-                        "caption": "The name applies to",
-                        "bold": true
+                        "caption": "The name only applies in this module.",
+                        "bold": true,
+                        "name": "NamesApplies"
                     },
                     {
                         "type": "CheckBox",
                         "name": "NamesToShelly",
-                        "caption": "the Shelly (saved in the device, then applies everywhere)",
-                        "value": true,
+                        "caption": "Rename the Shelly (on = the name is saved in the device)",
+                        "value": false,
                         "onChange": "IPS_RequestAction($id, 'NamesShellyToggle', $NamesToShelly);"
                     },
                     {
                         "type": "CheckBox",
                         "name": "NamesToInst",
-                        "caption": "the linked Symcon instance (is renamed)",
+                        "caption": "Rename the Symcon instance",
                         "value": false,
                         "visible": false
                     },

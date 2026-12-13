@@ -216,19 +216,23 @@
             "\"%s\" written into the Shelly": "„%s“ in den Shelly geschrieben",
             "saved in the module": "im Modul gespeichert",
             "Symcon instance renamed to \"%s\"": "Symcon-Instanz in „%s“ umbenannt",
-            "Names: %d written into the Shellys, %d scheduled for wake-up, %d saved in the module, %d Symcon instance(s) renamed.": "Namen: %d in die Shellys geschrieben, %d fürs Aufwachen vorgemerkt, %d im Modul gespeichert, %d Symcon-Instanz(en) umbenannt.",
             "Apply": "Übernehmen",
-            "The name applies to": "Der Name gilt für",
-            "the Shelly (saved in the device, then applies everywhere)": "den Shelly (wird im Gerät gespeichert, gilt dann überall)",
-            "the Shelly (asleep – saved in the device on wake-up)": "den Shelly (schläft – wird beim Aufwachen im Gerät gespeichert)",
-            "the Shelly – off: the name only applies in this module": "den Shelly – aus: Name gilt nur in diesem Modul",
-            "the Shelly (not reachable right now)": "den Shelly (gerade nicht erreichbar)",
-            "the linked Symcon instance (is renamed)": "die verknüpfte Symcon-Instanz (wird umbenannt)",
             "Link Symcon instance": "Symcon-Instanz verknüpfen",
             "Link Symcon instance (%s)": "Symcon-Instanz verknüpfen (%s)",
             "not linked": "keine",
             "Take over the name of the instance": "Name der Instanz übernehmen",
-            "\"%s\" applies only in this module": "„%s“ gilt nur in diesem Modul"
+            "\"%s\" applies only in this module": "„%s“ gilt nur in diesem Modul",
+            "The name only applies in this module.": "Der Name gilt nur in diesem Modul.",
+            "The name is saved in the Shelly and applies everywhere.": "Der Name wird im Shelly gespeichert und gilt überall.",
+            "The name is saved in the Shelly on wake-up and then applies everywhere.": "Der Name wird beim Aufwachen im Shelly gespeichert und gilt dann überall.",
+            "Rename the Shelly (on = the name is saved in the device)": "Shelly umbenennen (an = Name wird im Gerät gespeichert)",
+            "Rename the Shelly (on = the name is saved in the device on wake-up)": "Shelly umbenennen (an = Name wird beim Aufwachen im Gerät gespeichert)",
+            "Rename the Shelly (off = the name only applies in this module)": "Shelly umbenennen (aus = Name gilt nur in diesem Modul)",
+            "Rename the Shelly (not reachable right now)": "Shelly umbenennen (gerade nicht erreichbar)",
+            "Rename the Symcon instance": "Symcon-Instanz umbenennen",
+            "Names: %d written into the Shellys, %d scheduled for wake-up, %d saved in the module, %d Symcon instance(s) renamed, %d link(s) changed.": "Namen: %d in die Shellys geschrieben, %d fürs Aufwachen vorgemerkt, %d im Modul gespeichert, %d Symcon-Instanz(en) umbenannt, %d Verknüpfung(en) geändert.",
+            "Symcon instance \"%s\" linked": "Symcon-Instanz „%s“ verknüpft",
+            "link to the Symcon instance removed": "Verknüpfung zur Symcon-Instanz entfernt"
         }
     }
 }

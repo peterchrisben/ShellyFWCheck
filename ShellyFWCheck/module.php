@@ -257,7 +257,7 @@ class ShellyFWCheck extends IPSModule
             case 'NamesShellyToggle':
                 $c = $this->NamesCurrent($this->NamesQueue());
                 if ($c !== null) {
-                    $this->UpdateFormField('NamesToShelly', 'caption', $this->NamesShellyCaption($c, (bool) $Value));
+                    $this->NamesShellySwitch($c, (bool) $Value);
                 }
                 break;
             case 'NamesStart':
@@ -455,7 +455,7 @@ class ShellyFWCheck extends IPSModule
             $this->ShowResult($this->T('Nothing selected – tick the "Select" column in the overview.'));
             return;
         }
-        $this->SetBuffer('NamesQueue', json_encode(['keys' => $keys, 'pos' => 0, 'n' => ['written' => 0, 'scheduled' => 0, 'renamed' => 0, 'saved' => 0, 'skipped' => 0]]));
+        $this->SetBuffer('NamesQueue', json_encode(['keys' => $keys, 'pos' => 0, 'n' => ['written' => 0, 'scheduled' => 0, 'renamed' => 0, 'saved' => 0, 'linked' => 0, 'skipped' => 0]]));
         $this->UpdateFormField('NamesResult', 'caption', '');
         $this->NamesShow();
         $this->UpdateFormField('NamesPopup', 'visible', true);
@@ -493,17 +493,32 @@ class ShellyFWCheck extends IPSModule
         return [$reachable, $reachable || $c['asleep']];
     }
 
-    /** Text am Haken „den Shelly“ – sagt, was mit dem Namen passiert. */
+    /** Schalter „Shelly umbenennen“: dahinter steht, was das Umschalten bewirkt. */
     private function NamesShellyCaption(array $c, bool $on): string
     {
         [, $can] = $this->NamesCan($c);
         if (!$can) {
-            return $this->T('the Shelly (not reachable right now)');
+            return $this->T('Rename the Shelly (not reachable right now)');
         }
+        if ($on) {
+            return $this->T('Rename the Shelly (off = the name only applies in this module)');
+        }
+        return $c['asleep'] ? $this->T('Rename the Shelly (on = the name is saved in the device on wake-up)') : $this->T('Rename the Shelly (on = the name is saved in the device)');
+    }
+
+    /** Zeile über den Schaltern: was mit dem Namen gerade passiert. */
+    private function NamesAppliesText(array $c, bool $on): string
+    {
         if (!$on) {
-            return $this->T('the Shelly – off: the name only applies in this module');
+            return $this->T('The name only applies in this module.');
         }
-        return $c['asleep'] ? $this->T('the Shelly (asleep – saved in the device on wake-up)') : $this->T('the Shelly (saved in the device, then applies everywhere)');
+        return $c['asleep'] ? $this->T('The name is saved in the Shelly on wake-up and then applies everywhere.') : $this->T('The name is saved in the Shelly and applies everywhere.');
+    }
+
+    private function NamesShellySwitch(array $c, bool $on): void
+    {
+        $this->UpdateFormField('NamesToShelly', 'caption', $this->NamesShellyCaption($c, $on));
+        $this->UpdateFormField('NamesApplies', 'caption', $this->NamesAppliesText($c, $on));
     }
 
     /** Felder rund um die verknüpfte Instanz: Öffnen, „Name der Instanz übernehmen“, Haken „Instanz umbenennen“, Überschrift. */
@@ -518,17 +533,14 @@ class ShellyFWCheck extends IPSModule
         $this->UpdateFormField('NamesInstPanel', 'caption', $this->T('Link Symcon instance (%s)', $inst > 0 ? IPS_GetName($inst) : $this->T('not linked')));
     }
 
-    /** „Name der Instanz übernehmen“: Instanzname ins Namensfeld, Haken „den Shelly“ setzen, Umbenennen der Instanz entfällt. */
+    /** „Name der Instanz übernehmen“: Instanzname ins Namensfeld, Umbenennen der Instanz entfällt. Der Schalter „Shelly umbenennen“ bleibt, wie er ist. */
     private function NamesTake(int $inst): void
     {
         $c = $this->NamesCurrent($this->NamesQueue());
         if ($c === null || $inst < 10000 || !IPS_InstanceExists($inst)) {
             return;
         }
-        [, $can] = $this->NamesCan($c);
         $this->UpdateFormField('NamesName', 'value', trim(IPS_GetName($inst)));
-        $this->UpdateFormField('NamesToShelly', 'value', $can);
-        $this->UpdateFormField('NamesToShelly', 'caption', $this->NamesShellyCaption($c, $can));
         $this->NamesInstFields($inst, true);
     }
 
@@ -538,10 +550,10 @@ class ShellyFWCheck extends IPSModule
         $q = $this->NamesQueue();
         $c = $this->NamesCurrent($q);
         if ($c === null) {
-            $n = ($q['n'] ?? []) + ['written' => 0, 'scheduled' => 0, 'renamed' => 0, 'saved' => 0, 'skipped' => 0];
+            $n = ($q['n'] ?? []) + ['written' => 0, 'scheduled' => 0, 'renamed' => 0, 'saved' => 0, 'linked' => 0, 'skipped' => 0];
             $this->SetBuffer('NamesQueue', '');
-            $this->SetBuffer('PendingResult', $this->T('Names: %d written into the Shellys, %d scheduled for wake-up, %d saved in the module, %d Symcon instance(s) renamed.',
-                $n['written'], $n['scheduled'], $n['saved'], $n['renamed']));
+            $this->SetBuffer('PendingResult', $this->T('Names: %d written into the Shellys, %d scheduled for wake-up, %d saved in the module, %d Symcon instance(s) renamed, %d link(s) changed.',
+                $n['written'], $n['scheduled'], $n['saved'], $n['renamed'], $n['linked']));
             $this->ReloadForm();   // Dialog zu, Übersicht und „Geräte verwalten“ mit den neuen Namen
             return;
         }
@@ -551,13 +563,15 @@ class ShellyFWCheck extends IPSModule
         $own = $c['row']['OwnName'];
         // Namensfeld: Name nur im Modul, sonst vorgemerkter Name, sonst Name im Shelly
         $name = $own !== '' ? $own : ($e['name_pending'] !== '' ? $e['name_pending'] : $c['dev']);
-        $toShelly = $can && $own === '';
+        // „Shelly umbenennen“ ist standardmäßig aus, damit niemand versehentlich Namen im Gerät überschreibt –
+        // an nur, wenn schon ein Name fürs Aufwachen vorgemerkt ist (sonst würde Übernehmen die Vormerkung aufheben)
+        $toShelly = $can && $own === '' && $e['name_pending'] !== '';
         $this->UpdateFormField('NamesHead', 'caption', $count > 1 ? $this->T('Device %d of %d', $q['pos'] + 1, $count) : '');
         $this->UpdateFormField('NamesDevice', 'caption', implode('  ·  ', array_filter([$e['id'] !== '' ? $e['id'] : $e['name'], $c['row']['Host'], $e['model']])));
         $this->UpdateFormField('NamesName', 'value', $name);
         $this->UpdateFormField('NamesToShelly', 'enabled', $can);
         $this->UpdateFormField('NamesToShelly', 'value', $toShelly);
-        $this->UpdateFormField('NamesToShelly', 'caption', $this->NamesShellyCaption($c, $toShelly));
+        $this->NamesShellySwitch($c, $toShelly);
         $this->UpdateFormField('NamesInst', 'value', $c['inst']);
         $this->NamesInstFields($c['inst'], false);
         $this->UpdateFormField('NamesNextButton', 'caption', $q['pos'] + 1 < $count ? $this->T('Apply and next') : $this->T('Apply'));
@@ -635,8 +649,14 @@ class ShellyFWCheck extends IPSModule
         if ($own !== $c['row']['OwnName'] || $inst !== $c['inst']) {
             $this->StoreNameData($c['k'], $e['id'], $own, $inst);
             $this->SyncReferences();
-            $q['n']['saved']++;
-            $done[] = $own !== $c['row']['OwnName'] && $own !== '' ? $this->T('"%s" applies only in this module', $own) : $this->T('saved in the module');
+            if ($own !== $c['row']['OwnName']) {
+                $q['n']['saved']++;
+                $done[] = $own !== '' ? $this->T('"%s" applies only in this module', $own) : $this->T('saved in the module');
+            }
+            if ($inst !== $c['inst']) {
+                $q['n']['linked']++;
+                $done[] = $inst > 0 ? $this->T('Symcon instance "%s" linked', IPS_GetName($inst)) : $this->T('link to the Symcon instance removed');
+            }
         }
         if ($toInst && $name !== '' && IPS_GetName($inst) !== $name) {
             IPS_SetName($inst, $name);
@@ -2211,6 +2231,10 @@ class ShellyFWCheck extends IPSModule
             $k = $this->HostKey($host);
             $key = ($ids[$k] ?? '') !== '' ? $ids[$k] : 'host:' . $k;
             if (!isset($names[$key]) && !isset($names['host:' . $k])) {
+                if ($own === '' && $inst >= 10000 && IPS_InstanceExists($inst)) {
+                    // bis Build 35 zeigte eine verknüpfte Instanz ihren Namen von selbst – damit die Anzeige bleibt, einmalig als eigenen Namen merken
+                    $own = trim(IPS_GetName($inst));
+                }
                 $names[$key] = ['own' => $own, 'inst' => $inst >= 10000 ? $inst : 0];
                 $changed = true;
             }
@@ -2243,21 +2267,14 @@ class ShellyFWCheck extends IPSModule
     }
 
     /**
-     * Angezeigter Name: eigener Name (nur im Modul) vor dem Namen der verknüpften Symcon-Instanz vor dem Namen aus dem Gerät.
+     * Angezeigter Name: eigener Name (nur im Modul), sonst der Name aus dem Gerät.
+     * Eine verknüpfte Symcon-Instanz ändert den Namen nicht – ihr Name kommt nur über „Name der Instanz übernehmen“ ins Spiel.
      * Der beste Weg bleibt, das Gerät in seiner Weboberfläche zu benennen – dann ist der Name überall gleich.
      */
     private function ShownName(?array $row, string $devName): string
     {
-        if ($row !== null) {
-            if ($row['OwnName'] !== '') {
-                return $row['OwnName'];
-            }
-            if ($row['Instance'] >= 10000 && IPS_InstanceExists($row['Instance'])) {
-                $name = trim(IPS_GetName($row['Instance']));
-                if ($name !== '') {
-                    return $name;
-                }
-            }
+        if ($row !== null && $row['OwnName'] !== '') {
+            return $row['OwnName'];
         }
         return $devName;
     }

@@ -2,6 +2,17 @@
 
 ## Version 1.0
 
+### Build 39 (13.12.2026)
+
+#### Geändert
+- Dialog „Name & Instanz“: Schalter **„Shelly umbenennen“** ist standardmäßig **aus** – so überschreibt niemand versehentlich Namen im Gerät. Die Zeile darüber sagt, was gerade gilt („Der Name gilt nur in diesem Modul.“ / „Der Name wird im Shelly gespeichert und gilt überall.“), hinter dem Schalter steht, was das Umschalten bewirkt.
+- Zweiter Schalter heißt „Symcon-Instanz umbenennen“. „Name der Instanz übernehmen“ schaltet „Shelly umbenennen“ nicht mehr von selbst ein.
+- **Eine verknüpfte Symcon-Instanz ändert den angezeigten Namen nicht mehr.** Angezeigt wird der Name nur im Modul, sonst der Name aus dem Shelly; der Instanzname kommt nur über „Name der Instanz übernehmen“ ins Feld. Verknüpfungen aus Build 32–35 behalten ihre Anzeige: Der Instanzname wird beim Update einmalig als Name nur im Modul gemerkt (folgt späterem Umbenennen der Instanz nicht mehr).
+- Die Zusammenfassung nach dem Dialog nennt auch geänderte Verknüpfungen.
+
+#### Behoben
+- Instanz nur verknüpft (ohne ihren Namen zu übernehmen): In der Übersicht stand trotzdem der Instanzname statt des Namens aus dem Shelly.
+
 ### Build 38 (13.12.2026)
 
 #### Geändert
