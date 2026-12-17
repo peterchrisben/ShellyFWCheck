@@ -535,12 +535,14 @@ class ShellyFWCheck extends IPSModule
     private function NamesInstFields(int $inst, bool $hideRename): void
     {
         $inst = $inst >= 10000 && IPS_InstanceExists($inst) ? $inst : 0;
+        // Öffnen-Knopf steht direkt im Dialog (nicht im zugeklappten Abschnitt) und nur, wenn eine Instanz verknüpft ist
         $this->UpdateFormField('NamesOpen', 'objectID', $inst);
-        $this->UpdateFormField('NamesOpen', 'enabled', $inst > 0);
+        $this->UpdateFormField('NamesOpen', 'visible', $inst > 0);
+        $this->UpdateFormField('NamesOpen', 'caption', $inst > 0 ? $this->T('Open "%s"', IPS_GetName($inst)) : $this->T('Open linked instance'));
         $this->UpdateFormField('NamesTakeButton', 'enabled', $inst > 0);
         $this->UpdateFormField('NamesToInst', 'visible', $inst > 0 && !$hideRename);
         $this->UpdateFormField('NamesToInst', 'value', false);
-        $this->UpdateFormField('NamesInstPanel', 'caption', $this->T('Link Symcon instance (%s)', $inst > 0 ? IPS_GetName($inst) : $this->T('not linked')));
+        $this->UpdateFormField('NamesInstPanel', 'caption', $inst > 0 ? $this->T('Linked to %s', IPS_GetName($inst)) : $this->T('Link Symcon instance – none'));
     }
 
     /** „Name der Instanz übernehmen“: Instanzname ins Namensfeld, Umbenennen der Instanz entfällt. Der Schalter „Shelly umbenennen“ bleibt, wie er ist. */

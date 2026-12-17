@@ -191,7 +191,6 @@
             "Name & instance …": "Name & Instanz …",
             "Name & instance": "Name & Instanz",
             "Symcon instance": "Symcon-Instanz",
-            "Open": "Öffnen",
             "Cancel": "Abbrechen",
             "\"%s\" scheduled for wake-up": "„%s“ fürs Aufwachen vorgemerkt",
             "\"%s\" written into the Shelly": "„%s“ in den Shelly geschrieben",
@@ -199,8 +198,6 @@
             "Symcon instance renamed to \"%s\"": "Symcon-Instanz in „%s“ umbenannt",
             "Apply": "Übernehmen",
             "Link Symcon instance": "Symcon-Instanz verknüpfen",
-            "Link Symcon instance (%s)": "Symcon-Instanz verknüpfen (%s)",
-            "not linked": "keine",
             "Take over the name of the instance": "Name der Instanz übernehmen",
             "\"%s\" applies only in this module": "„%s“ gilt nur in diesem Modul",
             "The name only applies in this module.": "Der Name gilt nur in diesem Modul.",
@@ -256,7 +253,9 @@
             "Updates – follow-up updates on": "Updates – Folge-Updates an",
             "marked blue in the list below. Now press \"Apply changes\".": "in der Liste darunter blau markiert. Jetzt „Änderungen übernehmen“ drücken.",
             "Update history – 1 entry": "Update-Verlauf – 1 Eintrag",
-            "Manage devices – 1 device": "Geräte verwalten – 1 Gerät"
+            "Manage devices – 1 device": "Geräte verwalten – 1 Gerät",
+            "Linked to %s": "Verknüpft mit %s",
+            "Link Symcon instance – none": "Symcon-Instanz verknüpfen – keine"
         }
     }
 }

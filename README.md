@@ -4,7 +4,7 @@
 
 Firmware-Übersicht und Updates für Shelly-Geräte in Symcon: **eine Instanz zeigt für alle Shellys die installierte und die verfügbare Firmware** und startet Updates auf Knopfdruck – einzeln, für eine Auswahl oder für alle. Alles läuft lokal über die Geräte selbst, ohne Shelly-App und ohne Cloud-Konto.
 
-Aktuelle Version: 1.0 (Build 44)
+Aktuelle Version: 1.0 (Build 45)
 
 **Prüfen verändert nichts. Updates starten nur auf Knopfdruck mit Rückfrage, nie automatisch.**
 
@@ -47,7 +47,7 @@ Hat ein Gerät ein anderes Passwort: unter „Geräte verwalten“ in seiner Zei
 - Darunter steht, was mit dem Namen passiert, und zwei Schalter:
   - **Shelly umbenennen** – standardmäßig **aus**: Der Name gilt nur in diesem Modul, der Shelly bleibt, wie er ist (so überschreibt niemand versehentlich Namen im Gerät). **An:** Der Name wird im Gerät gespeichert und steht danach auch in der Shelly-App und überall sonst gleich – das ist der beste Weg. Bei schlafenden Batteriegeräten wird er **vorgemerkt** und beim nächsten Aufwachen gespeichert (Übersicht: Zeile blau, „Name „…“ vorgemerkt“; danach grün „Name geändert (Uhrzeit)“).
   - **Symcon-Instanz umbenennen** – die verknüpfte Instanz wird genauso benannt. Nur sichtbar, wenn eine Instanz verknüpft ist.
-- **Symcon-Instanz verknüpfen** (aufklappen) – die Instanz des Geräts in Symcon (z. B. aus einem Shelly-Modul) auswählen, mit **Öffnen** direkt hinspringen. **„Name der Instanz übernehmen“** setzt ihren Namen oben ins Feld; mit „Shelly umbenennen“ landet er dann im Gerät. Das Verknüpfen allein ändert keinen Namen. Die Übersicht zeigt die verknüpfte Instanz in der Spalte **„Instanz“**; ein Klick darauf stellt den Knopf **„Verknüpfte Instanz öffnen“** unter der Liste auf diese Instanz – der Knopf springt dann direkt hin. Das Modul liest die Instanz sonst nur und meldet sie als Referenz an.
+- **Symcon-Instanz verknüpfen** (aufklappen) – die Instanz des Geräts in Symcon (z. B. aus einem Shelly-Modul) auswählen. Ist eine Instanz verknüpft, heißt der Abschnitt **„Verknüpft mit …“**, und direkt im Dialog steht der Knopf **„…“ öffnen**, der in die Instanz springt. **„Name der Instanz übernehmen“** setzt ihren Namen oben ins Feld; mit „Shelly umbenennen“ landet er dann im Gerät. Das Verknüpfen allein ändert keinen Namen. Die Übersicht zeigt die verknüpfte Instanz in der Spalte **„Instanz“**; ein Klick darauf stellt den Knopf **„Verknüpfte Instanz öffnen“** unter der Liste auf diese Instanz – der Knopf springt dann direkt hin. Das Modul liest die Instanz sonst nur und meldet sie als Referenz an.
 
 **Erledigt-Meldungen:** „Aktualisiert (von …)“ und „Name geändert“ bleiben standardmäßig **dauerhaft** in der Übersicht stehen (bis zum nächsten Update des Geräts). Wer das nicht möchte, stellt unter „Prüfung und Anzeige“ ein: **Erledigt-Meldungen anzeigen für** 1 Stunde / 1 Tag / 1 Woche / dauerhaft – danach verschwinden sie von selbst. Sofort leeren: unter der Liste **„Erledigtes leeren“** (angehakte Geräte) oder über der Übersicht **„Alle Erledigt-Meldungen leeren“**. Der Update-Verlauf behält alles.
 

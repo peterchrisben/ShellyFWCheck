@@ -2,6 +2,12 @@
 
 ## Version 1.0
 
+### Build 45 (17.12.2026)
+
+#### Geändert
+- Dialog „Name & Instanz“: Der Knopf zum Öffnen der verknüpften Instanz steht direkt im Dialog („…“ öffnen), nicht mehr im zugeklappten Abschnitt – sichtbar nur mit Verknüpfung.
+- Der Abschnitt heißt mit Verknüpfung „Verknüpft mit …“, ohne „Symcon-Instanz verknüpfen – keine“.
+
 ### Build 44 (17.12.2026)
 
 #### Geändert

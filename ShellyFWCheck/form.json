@@ -555,6 +555,13 @@
                         "visible": false
                     },
                     {
+                        "type": "OpenObjectButton",
+                        "name": "NamesOpen",
+                        "caption": "Open linked instance",
+                        "objectID": 0,
+                        "visible": false
+                    },
+                    {
                         "type": "ExpansionPanel",
                         "name": "NamesInstPanel",
                         "caption": "Link Symcon instance",
@@ -568,23 +575,11 @@
                                 "onChange": "IPS_RequestAction($id, 'NamesInstPick', $NamesInst);"
                             },
                             {
-                                "type": "RowLayout",
-                                "items": [
-                                    {
-                                        "type": "OpenObjectButton",
-                                        "name": "NamesOpen",
-                                        "caption": "Open",
-                                        "objectID": 0,
-                                        "enabled": false
-                                    },
-                                    {
-                                        "type": "Button",
-                                        "name": "NamesTakeButton",
-                                        "caption": "Take over the name of the instance",
-                                        "enabled": false,
-                                        "onClick": "IPS_RequestAction($id, 'NamesTake', $NamesInst);"
-                                    }
-                                ]
+                                "type": "Button",
+                                "name": "NamesTakeButton",
+                                "caption": "Take over the name of the instance",
+                                "enabled": false,
+                                "onClick": "IPS_RequestAction($id, 'NamesTake', $NamesInst);"
                             }
                         ]
                     },
