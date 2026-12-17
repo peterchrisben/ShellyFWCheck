@@ -12,6 +12,7 @@ declare(strict_types=1);
 class ShellyFWCheck extends IPSModule
 {
     private const DNSSD_GUID = '{780B2D48-916C-4D59-AD35-5A429B2355A5}';
+    private const LIST_ROWS_MAX = 40;   // höchstens so viele Zeilen zeigt eine Liste ohne eigenes Scrollen
     private const LIBRARY_ID = '{8DB7749D-A1DB-42A4-9EC0-30CA557C88B8}';   // eigene Bibliothek (library.json) – für die Versionsangabe im Formular
     private const VERIFY_SECONDS = 60;      // Abstand der Kontrollabfragen nach einem Update
     private const VERIFY_MAX = 900;         // so lange (Sekunden) wird auf die neue Version gewartet
@@ -290,10 +291,10 @@ class ShellyFWCheck extends IPSModule
         $noSetup = count($rows) === 0 && $this->ReadPropertyString('MasterPassword') === '';
         $fill = [
             'Overview'      => ['caption' => $this->OverviewText()],
-            'Devices'       => ['values' => $this->ConfigRows($rows)],
-            'History'       => ['values' => $this->HistoryRows()],
+            'Devices'       => ['values' => $this->ConfigRows($rows), 'rowCount' => $this->ListRows(count($rows) + 1)],
+            'History'       => ['values' => $this->HistoryRows(), 'rowCount' => $this->ListRows(count($this->HistoryRows()), 3, 20)],
             'PanelHistory'  => ['caption' => $this->HistoryTitle()],
-            'Status'        => ['values' => $this->StatusRows($rows)],
+            'Status'        => ['values' => $this->StatusRows($rows), 'rowCount' => $this->ListRows(count($this->StatusRows($rows)))],
             'PanelDevices'  => ['caption' => $this->DevicesTitle($rows), 'expanded' => count($rows) === 0],
             'PanelSettings' => ['caption' => $this->T('Check and display – %s', $this->SettingsSummary())],
             'PanelUpdates'  => ['caption' => $this->ReadPropertyBoolean('ContinueUpdates') ? $this->T('Updates – follow-up updates on') : $this->T('Updates – follow-up updates off')],
@@ -2837,6 +2838,15 @@ class ShellyFWCheck extends IPSModule
         if ($also !== '') {
             $this->UpdateFormField($also, 'caption', $line);
         }
+    }
+
+    /**
+     * Höhe einer Liste in Zeilen: so viele, wie Einträge da sind – damit man in der Liste nicht noch einmal scrollen muss.
+     * Nach oben begrenzt, sonst wird das Formular bei sehr vielen Geräten endlos.
+     */
+    private function ListRows(int $entries, int $min = 5, int $max = self::LIST_ROWS_MAX): int
+    {
+        return max($min, min($max, $entries));
     }
 
     /** Titel der Abschnitte: Name – aktueller Stand, damit man zugeklappt sieht, was eingestellt ist. */

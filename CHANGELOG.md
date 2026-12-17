@@ -2,6 +2,12 @@
 
 ## Version 1.0
 
+### Build 44 (17.12.2026)
+
+#### Geändert
+- Die Übersicht, die Geräteliste und der Update-Verlauf sind so hoch wie ihr Inhalt (bis 40 Geräte bzw. 20 Verlaufs-Einträge) – kein zweites Scrollen in der Liste mehr.
+- „Alle Erledigt-Meldungen leeren“ steht oben bei den Knöpfen für alle Geräte; „Verknüpfte Instanz öffnen“ steht allein unter der Liste (die beiden Knöpfe klebten aneinander).
+
 ### Build 43 (17.12.2026)
 
 #### Geändert

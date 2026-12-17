@@ -310,6 +310,12 @@
                     "caption": "Start all updates",
                     "onClick": "SFW_UpdateAll($id);",
                     "confirm": "Start updates one after another for all devices with an available update? The devices will restart."
+                },
+                {
+                    "type": "Button",
+                    "name": "ClearDoneAll",
+                    "caption": "Clear all \"done\" messages",
+                    "onClick": "IPS_RequestAction($id, 'ClearDone', 'all');"
                 }
             ]
         },
@@ -439,22 +445,11 @@
             ]
         },
         {
-            "type": "RowLayout",
-            "items": [
-                {
-                    "type": "OpenObjectButton",
-                    "name": "OpenInstance",
-                    "caption": "Open linked instance",
-                    "objectID": 0,
-                    "enabled": false
-                },
-                {
-                    "type": "Button",
-                    "name": "ClearDoneAll",
-                    "caption": "Clear all \"done\" messages",
-                    "onClick": "IPS_RequestAction($id, 'ClearDone', 'all');"
-                }
-            ]
+            "type": "OpenObjectButton",
+            "name": "OpenInstance",
+            "caption": "Open linked instance",
+            "objectID": 0,
+            "enabled": false
         },
         {
             "type": "Label",
