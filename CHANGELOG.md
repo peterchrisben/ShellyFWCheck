@@ -2,6 +2,16 @@
 
 ## Version 1.0
 
+### Build 43 (17.12.2026)
+
+#### Geändert
+- **Formular aufgeräumt – die Funktionen bleiben, nur der Platz ändert sich:**
+  - Über der Übersicht stehen nur noch „Jetzt prüfen“ und „Alle Updates starten“.
+  - Alles, was mit den Haken arbeitet, steht in einer Zeile unter der Liste: „Für die angehakten Geräte: Aktualisieren, Name & Instanz …, Auto-Update aus, Auto-Update Stable, Erledigtes leeren“. Daneben „Verknüpfte Instanz öffnen“ und „Alle Erledigt-Meldungen leeren“.
+  - „Geräte im Netzwerk suchen“ sitzt im Abschnitt „Geräte verwalten“, direkt über der Geräteliste; das Ergebnis der Suche steht auch dort.
+  - Die Push-Nachricht hat einen eigenen Abschnitt als letzten der Einstellungen, mit „Test-Nachricht senden“ direkt am Feld. Der bisherige Abschnitt heißt „Prüfung und Anzeige“.
+  - Die Titel der Abschnitte zeigen den aktuellen Stand hinter einem Bindestrich, z. B. „Geräte verwalten – 19 Geräte, davon 4 Batterie“, „Push-Nachricht – an (Name der Visualisierung)“, „Update-Verlauf – 7 Einträge“.
+
 ### Build 42 (13.12.2026)
 
 #### Neu

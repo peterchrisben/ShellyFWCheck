@@ -4,7 +4,7 @@
 
 Firmware-Übersicht und Updates für Shelly-Geräte in Symcon: **eine Instanz zeigt für alle Shellys die installierte und die verfügbare Firmware** und startet Updates auf Knopfdruck – einzeln, für eine Auswahl oder für alle. Alles läuft lokal über die Geräte selbst, ohne Shelly-App und ohne Cloud-Konto.
 
-Aktuelle Version: 1.0 (Build 42)
+Aktuelle Version: 1.0 (Build 43)
 
 **Prüfen verändert nichts. Updates starten nur auf Knopfdruck mit Rückfrage, nie automatisch.**
 
@@ -23,7 +23,7 @@ Aktuelle Version: 1.0 (Build 42)
 
 1. Instanz hinzufügen → **Shelly Firmware-Check**.
 2. Sind die Geräte passwortgeschützt: unter **Passwort** das **Master-Passwort** eintragen.
-3. **Geräte im Netzwerk suchen** drücken – gefundene Shellys erscheinen blau markiert unter **Geräte verwalten**. Geräte, die nicht gefunden werden (anderes Netz/VLAN), dort über „Hinzufügen“ mit ihrer IP-Adresse eintragen.
+3. **Geräte verwalten** aufklappen und dort **Geräte im Netzwerk suchen** drücken – gefundene Shellys erscheinen blau markiert in der Liste darunter. Geräte, die nicht gefunden werden (anderes Netz/VLAN), dort über „Hinzufügen“ mit ihrer IP-Adresse eintragen.
 4. **Änderungen übernehmen**. Kurz danach stehen Name, Modell, installierte und verfügbare Version unten in der **Übersicht**.
 
 Solange kein Gerät eingetragen ist, zeigt Symcon „Instanz ist inaktiv“ – das ist normal.
@@ -36,7 +36,7 @@ Solange kein Gerät eingetragen ist, zeigt Symcon „Instanz ist inaktiv“ – 
 
 **Wach-Signal:** Damit das Modul den richtigen Moment erwischt, in der Spalte „Wach-Signal“ eine Variable auswählen, die beim Aufwachen des Geräts neu geschrieben wird – z. B. die Temperatur aus dem Shelly-Modul (MQTT). Wird sie aktualisiert, fragt das Modul sofort nur dieses Gerät ab.
 
-**Update für ein schlafendes Gerät:** Haken setzen und „Ausgewählte aktualisieren“ (oder „Alle Updates starten“). Das Update wird **vorgemerkt** und startet beim nächsten Aufwachen von selbst – auch wenn das Modul noch gar nicht weiß, ob es ein Update gibt: Beim Aufwachen fragt es nach und startet ein vorhandenes Update sofort – das geht auch bei einem gerade von Hand eingetragenen Gerät, das noch nie wach war (bei „Alle Updates starten“ nur Geräte mit bekanntem Update); bestätigt wird es beim Aufwachen danach. Ohne Wach-Signal klappt das nur, wenn das Gerät zufällig bei einer Prüfung wach ist. Vorgemerkte Geräte stehen blau mit gesetztem Haken in der Übersicht. **Abbrechen:** den Haken herausnehmen – die Vormerkung ist sofort aufgehoben, „Änderungen übernehmen“ ist dafür nicht nötig. Auch wer den Haken „Batterie“ in der Geräteliste herausnimmt, verwirft die Vormerkung.
+**Update für ein schlafendes Gerät:** Haken setzen und unter der Liste „Aktualisieren“ drücken (oder oben „Alle Updates starten“). Das Update wird **vorgemerkt** und startet beim nächsten Aufwachen von selbst – auch wenn das Modul noch gar nicht weiß, ob es ein Update gibt: Beim Aufwachen fragt es nach und startet ein vorhandenes Update sofort – das geht auch bei einem gerade von Hand eingetragenen Gerät, das noch nie wach war (bei „Alle Updates starten“ nur Geräte mit bekanntem Update); bestätigt wird es beim Aufwachen danach. Ohne Wach-Signal klappt das nur, wenn das Gerät zufällig bei einer Prüfung wach ist. Vorgemerkte Geräte stehen blau mit gesetztem Haken in der Übersicht. **Abbrechen:** den Haken herausnehmen – die Vormerkung ist sofort aufgehoben, „Änderungen übernehmen“ ist dafür nicht nötig. Auch wer den Haken „Batterie“ in der Geräteliste herausnimmt, verwirft die Vormerkung.
 
 **Tipp für mehrere Geräte:** Erst alle vormerken, dann – wer nicht warten will – die Geräte nacheinander per Taste wecken, am besten mit ein paar Sekunden Abstand. Wachen mehrere Geräte kurz hintereinander auf, arbeitet das Modul sie der Reihe nach ab. Nur während der großen Abfrage aller Geräte („Jetzt prüfen“ oder die automatische Prüfung, dauert rund eine halbe Minute) kann ein Gerät verpasst werden; es bleibt dann vorgemerkt und kommt beim nächsten Aufwachen dran.
 
@@ -49,7 +49,7 @@ Hat ein Gerät ein anderes Passwort: unter „Geräte verwalten“ in seiner Zei
   - **Symcon-Instanz umbenennen** – die verknüpfte Instanz wird genauso benannt. Nur sichtbar, wenn eine Instanz verknüpft ist.
 - **Symcon-Instanz verknüpfen** (aufklappen) – die Instanz des Geräts in Symcon (z. B. aus einem Shelly-Modul) auswählen, mit **Öffnen** direkt hinspringen. **„Name der Instanz übernehmen“** setzt ihren Namen oben ins Feld; mit „Shelly umbenennen“ landet er dann im Gerät. Das Verknüpfen allein ändert keinen Namen. Die Übersicht zeigt die verknüpfte Instanz in der Spalte **„Instanz“**; ein Klick darauf stellt den Knopf **„Verknüpfte Instanz öffnen“** unter der Liste auf diese Instanz – der Knopf springt dann direkt hin. Das Modul liest die Instanz sonst nur und meldet sie als Referenz an.
 
-**Erledigt-Meldungen:** „Aktualisiert (von …)“ und „Name geändert“ bleiben standardmäßig **dauerhaft** in der Übersicht stehen (bis zum nächsten Update des Geräts). Wer das nicht möchte, stellt unter „Prüfung, Nachricht und Anzeige“ ein: **Erledigt-Meldungen anzeigen für** 1 Stunde / 1 Tag / 1 Woche / dauerhaft – danach verschwinden sie von selbst. Sofort leeren geht unter der Übersicht: **Erledigt-Meldungen leeren → „Ausgewählte“** (angehakte Geräte) oder **„Alle“**. Der Update-Verlauf behält alles.
+**Erledigt-Meldungen:** „Aktualisiert (von …)“ und „Name geändert“ bleiben standardmäßig **dauerhaft** in der Übersicht stehen (bis zum nächsten Update des Geräts). Wer das nicht möchte, stellt unter „Prüfung und Anzeige“ ein: **Erledigt-Meldungen anzeigen für** 1 Stunde / 1 Tag / 1 Woche / dauerhaft – danach verschwinden sie von selbst. Sofort leeren geht unter der Übersicht: **„Erledigtes leeren“** (angehakte Geräte) oder **„Alle Erledigt-Meldungen leeren“**. Der Update-Verlauf behält alles.
 
 Feld leeren und übernehmen verwirft einen Namen nur im Modul bzw. eine Vormerkung – es gilt wieder der Name aus dem Shelly. Namen, die nur in der Shelly-App vergeben werden, liegen in der Cloud und sind für das Modul nicht sichtbar.
 
@@ -57,12 +57,14 @@ Reihenfolge der Anzeige: Name nur im Modul vor Name im Shelly. Name nur im Modul
 
 ## Bedienung
 
+Über der Übersicht stehen die Knöpfe für alle Geräte, unter der Liste die für die angehakten („Für die angehakten Geräte: …“). Die Suche sitzt im Abschnitt „Geräte verwalten“, die Test-Nachricht im Abschnitt „Push-Nachricht“. Die Titel der Abschnitte zeigen zugeklappt den aktuellen Stand, z. B. „Geräte verwalten – 19 Geräte, davon 4 Batterie“.
+
 | Knopf | Was passiert |
 |---|---|
 | Jetzt prüfen | fragt alle aktiven Geräte ab |
-| Geräte im Netzwerk suchen | sucht Shellys per mDNS, im eigenen Netz und in den weiteren Adressbereichen; neue Geräte und geänderte IP-Adressen werden unter „Geräte verwalten“ eingetragen (wirksam nach „Änderungen übernehmen“) |
-| Ausgewählte aktualisieren | startet die Updates für alle Geräte mit Haken in der Spalte „Auswahl“ der Übersicht (gestartet werden nur Geräte mit verfügbarem Update) |
 | Alle Updates starten | startet alle verfügbaren Updates nacheinander, mit Pause dazwischen (Standard 20 Sekunden) |
+| Aktualisieren (unter der Liste) | startet die Updates für alle Geräte mit Haken in der Spalte „Auswahl“ der Übersicht (gestartet werden nur Geräte mit verfügbarem Update) |
+| Geräte im Netzwerk suchen (in „Geräte verwalten“) | sucht Shellys per mDNS, im eigenen Netz und in den weiteren Adressbereichen; neue Geräte und geänderte IP-Adressen werden in die Liste darunter eingetragen (wirksam nach „Änderungen übernehmen“) |
 
 Nach dem Start eines Updates fragt das Modul jede Minute nach, bis das Gerät die neue Version meldet („Aktualisiert“). Manche Updates laufen im Gerät in mehreren Schritten: Nach dem ersten Anstoß startet das Gerät neu, meldet aber weiter die alte Version. Das Modul erkennt diesen Zwischenschritt und stößt das Update nach etwa einer Minute selbst erneut an (Status „Schritt 2“). Bleibt die Version 15 Minuten unverändert, wird das Gerät wieder freigegeben („Update verfügbar – nicht bestätigt …“) und kann erneut gestartet werden. Schließt das Gerät das Update später von selbst ab, zeigt die nächste Abfrage „Aktuell“.
 
@@ -74,11 +76,11 @@ Die Spalte **Passwort** zeigt, ob die Weboberfläche des Geräts mit einem Passw
 
 Die Spalte **Auto-Update** zeigt, ob im Gerät selbst das automatische Update eingeschaltet ist (Aus / Stable / Beta). Das ist ein Zeitplan im Gerät; ist er an, aktualisiert sich das Gerät von selbst, unabhängig von diesem Modul.
 
-Umstellen: Haken bei den Geräten setzen und in der Zeile „Auto-Update im Gerät für die Ausgewählten“ **Aus** oder **Stable (täglich 0 Uhr)** drücken. Das Modul entfernt dabei alle bisherigen Update-Zeitpläne des Geräts (auch abgeschaltete Reste) und legt bei „Stable“ genau einen neuen an, im selben Aufbau wie die Shelly-Weboberfläche. Andere Zeitpläne (z. B. Schaltzeiten) bleiben unberührt. Beta lässt sich nur per Skript einschalten.
+Umstellen: Haken bei den Geräten setzen und unter der Liste **Auto-Update aus** oder **Auto-Update Stable** (täglich 0 Uhr) drücken. Das Modul entfernt dabei alle bisherigen Update-Zeitpläne des Geräts (auch abgeschaltete Reste) und legt bei „Stable“ genau einen neuen an, im selben Aufbau wie die Shelly-Weboberfläche. Andere Zeitpläne (z. B. Schaltzeiten) bleiben unberührt. Beta lässt sich nur per Skript einschalten.
 
-**Folge-Updates:** Bietet ein Gerät nach einem über das Modul gestarteten Update gleich das nächste an (z. B. 2.0.0 → 2.0.3 → 2.2.0), macht das Modul von selbst weiter, bis die neueste Version installiert ist (höchstens fünf Folge-Updates). Manche Geräte bieten das nächste Update erst einige Minuten nach dem Neustart an – das Modul sieht deshalb nach jedem Update noch 15 Minuten lang jede Minute nach. Abschaltbar unter „Updates“. Updates, die noch gar nicht gestartet wurden („Update verfügbar“), startet das Modul nie von selbst – dafür „Ausgewählte aktualisieren“ oder „Alle Updates starten“.
+**Folge-Updates:** Bietet ein Gerät nach einem über das Modul gestarteten Update gleich das nächste an (z. B. 2.0.0 → 2.0.3 → 2.2.0), macht das Modul von selbst weiter, bis die neueste Version installiert ist (höchstens fünf Folge-Updates). Manche Geräte bieten das nächste Update erst einige Minuten nach dem Neustart an – das Modul sieht deshalb nach jedem Update noch 15 Minuten lang jede Minute nach. Abschaltbar unter „Updates“. Updates, die noch gar nicht gestartet wurden („Update verfügbar“), startet das Modul nie von selbst – dafür „Aktualisieren“ (unter der Liste) oder „Alle Updates starten“.
 
-**Push-Nachricht:** Unter „Prüfung, Nachricht und Anzeige“ lässt sich eine Kachel-Visualisierung auswählen. Findet eine Prüfung ein neues Update, bekommt sie eine Nachricht („Update verfügbar: Name (Version)“), je Update nur einmal. Ohne Auswahl gibt es keine Nachricht. Mit „Test-Nachricht senden“ lässt sich das ausprobieren.
+**Push-Nachricht:** Im Abschnitt „Push-Nachricht“ (letzter Abschnitt der Einstellungen) lässt sich eine Kachel-Visualisierung auswählen. Findet eine Prüfung ein neues Update, bekommt sie eine Nachricht („Update verfügbar: Name (Version)“), je Update nur einmal. Ohne Auswahl gibt es keine Nachricht. Mit „Test-Nachricht senden“ direkt daneben lässt sich das ausprobieren (geht an die gespeicherte Visualisierung).
 
 **Update-Verlauf:** Ganz unten im Formular stehen die letzten 50 Versionswechsel mit Zeitpunkt, Gerät, alter und neuer Version und Auslöser (Modul, Folge-Update oder „nicht über das Modul“ für Auto-Update, Weboberfläche, App oder Shelly selbst). Die installierte Version des Moduls steht ganz unten im Formular.
 

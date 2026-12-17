@@ -30,6 +30,27 @@
             "expanded": false,
             "items": [
                 {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "Button",
+                            "caption": "Search devices on the network",
+                            "onClick": "SFW_Discover($id);",
+                            "name": "SearchButton"
+                        },
+                        {
+                            "type": "Label",
+                            "italic": true,
+                            "caption": "Searches via mDNS and Symcon's own network. New devices appear in the list below."
+                        }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "name": "SearchResult",
+                    "caption": ""
+                },
+                {
                     "type": "List",
                     "name": "Devices",
                     "caption": "",
@@ -156,7 +177,7 @@
         {
             "type": "ExpansionPanel",
             "name": "PanelSettings",
-            "caption": "Check, notification and display",
+            "caption": "Check and display",
             "expanded": false,
             "items": [
                 {
@@ -170,16 +191,6 @@
                 {
                     "type": "Label",
                     "caption": "0 = no automatic check."
-                },
-                {
-                    "type": "SelectInstance",
-                    "name": "NotifyVisu",
-                    "caption": "Push message to visualization",
-                    "width": "700px"
-                },
-                {
-                    "type": "Label",
-                    "caption": "For a new update a push message goes to this tile visualization. Empty = no message."
                 },
                 {
                     "type": "Select",
@@ -246,7 +257,41 @@
                 },
                 {
                     "type": "Label",
-                    "caption": "Updates are never begun on their own – only via the buttons below or by script. Once begun, the module completes an update."
+                    "caption": "Updates are never begun on their own – only via the buttons at the overview or by script. Once begun, the module completes an update."
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "name": "PanelNotify",
+            "caption": "Push message",
+            "expanded": false,
+            "items": [
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "SelectInstance",
+                            "name": "NotifyVisu",
+                            "caption": "Push message to visualization",
+                            "width": "700px"
+                        },
+                        {
+                            "type": "Button",
+                            "caption": "Send test message",
+                            "onClick": "IPS_RequestAction($id, 'TestNotify', '');",
+                            "name": "TestNotifyButton"
+                        }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "caption": "For a new update a push message goes to this tile visualization. Empty = no push message. The test message goes to the saved visualization – after a change press \"Apply changes\" first."
+                },
+                {
+                    "type": "Label",
+                    "name": "NotifyResult",
+                    "caption": ""
                 }
             ]
         }
@@ -262,52 +307,9 @@
                 },
                 {
                     "type": "Button",
-                    "caption": "Search devices on the network",
-                    "onClick": "SFW_Discover($id);"
-                },
-                {
-                    "type": "Button",
-                    "caption": "Update selected",
-                    "onClick": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } SFW_UpdateSelected($id, json_encode($h));",
-                    "confirm": "Start updates for the devices ticked in the \"Select\" column? The devices will restart."
-                },
-                {
-                    "type": "Button",
                     "caption": "Start all updates",
                     "onClick": "SFW_UpdateAll($id);",
                     "confirm": "Start updates one after another for all devices with an available update? The devices will restart."
-                },
-                {
-                    "type": "Button",
-                    "name": "NamesButton",
-                    "caption": "Name & instance …",
-                    "onClick": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } IPS_RequestAction($id, 'NamesStart', json_encode($h));"
-                }
-            ]
-        },
-        {
-            "type": "RowLayout",
-            "items": [
-                {
-                    "type": "Label",
-                    "caption": "Auto update in the device for the selected ones:"
-                },
-                {
-                    "type": "Button",
-                    "caption": "Off",
-                    "onClick": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } SFW_SetAutoUpdate($id, json_encode($h), 'off');",
-                    "confirm": "Switch off automatic firmware updates in the selected devices? Existing update schedules in these devices will be removed."
-                },
-                {
-                    "type": "Button",
-                    "caption": "Stable (daily at midnight)",
-                    "onClick": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } SFW_SetAutoUpdate($id, json_encode($h), 'stable');",
-                    "confirm": "Switch on automatic firmware updates (stable version) in the selected devices? The devices will then check by themselves every day at midnight and restart when updating."
-                },
-                {
-                    "type": "Button",
-                    "caption": "Send test message",
-                    "onClick": "IPS_RequestAction($id, 'TestNotify', '');"
                 }
             ]
         },
@@ -397,36 +399,66 @@
             "onSelectionChanged": "IPS_RequestAction($id, 'PickInstance', $Status['Host']);"
         },
         {
-            "type": "OpenObjectButton",
-            "name": "OpenInstance",
-            "caption": "Open linked instance",
-            "objectID": 0,
-            "enabled": false
+            "type": "RowLayout",
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "For the ticked devices:"
+                },
+                {
+                    "type": "Button",
+                    "caption": "Update",
+                    "onClick": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } SFW_UpdateSelected($id, json_encode($h));",
+                    "confirm": "Start updates for the devices ticked in the \"Select\" column? The devices will restart.",
+                    "name": "UpdateSelectedButton"
+                },
+                {
+                    "type": "Button",
+                    "name": "NamesButton",
+                    "caption": "Name & instance …",
+                    "onClick": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } IPS_RequestAction($id, 'NamesStart', json_encode($h));"
+                },
+                {
+                    "type": "Button",
+                    "caption": "Auto update off",
+                    "onClick": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } SFW_SetAutoUpdate($id, json_encode($h), 'off');",
+                    "confirm": "Switch off automatic firmware updates in the selected devices? Existing update schedules in these devices will be removed."
+                },
+                {
+                    "type": "Button",
+                    "caption": "Auto update stable",
+                    "onClick": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } SFW_SetAutoUpdate($id, json_encode($h), 'stable');",
+                    "confirm": "Switch on automatic firmware updates (stable version) in the selected devices? The devices will then check by themselves every day at midnight and restart when updating."
+                },
+                {
+                    "type": "Button",
+                    "name": "ClearDoneSelected",
+                    "caption": "Clear \"done\"",
+                    "onClick": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } IPS_RequestAction($id, 'ClearDone', json_encode($h));"
+                }
+            ]
         },
         {
             "type": "RowLayout",
             "items": [
                 {
-                    "type": "Label",
-                    "caption": "Clear \"done\" messages (\"Updated\", \"name changed\"):"
-                },
-                {
-                    "type": "Button",
-                    "name": "ClearDoneSelected",
-                    "caption": "Selected",
-                    "onClick": "$h = []; foreach ($Status as $r) { if ($r['Select']) { $h[] = $r['Host']; } } IPS_RequestAction($id, 'ClearDone', json_encode($h));"
+                    "type": "OpenObjectButton",
+                    "name": "OpenInstance",
+                    "caption": "Open linked instance",
+                    "objectID": 0,
+                    "enabled": false
                 },
                 {
                     "type": "Button",
                     "name": "ClearDoneAll",
-                    "caption": "All",
+                    "caption": "Clear all \"done\" messages",
                     "onClick": "IPS_RequestAction($id, 'ClearDone', 'all');"
                 }
             ]
         },
         {
             "type": "Label",
-            "caption": "Tick the \"Select\" column, then press the matching button above. Scheduled battery devices (blue) keep their tick – unticking cancels the scheduled update right away. A click on the IP address opens the web interface of the device. Some updates run in several steps and then take a few minutes. A click on a name opens the dialog \"Name & instance\" for this device. A click on an entry in the \"Instance\" column sets the button \"Open linked instance\" below the list to that Symcon instance."
+            "caption": "Tick the \"Select\" column, then press the matching button below the list. Scheduled battery devices (blue) keep their tick – unticking cancels the scheduled update right away. A click on the IP address opens the web interface of the device, a click on a name the dialog \"Name & instance\", a click on an entry in the \"Instance\" column sets the button \"Open linked instance\" to that Symcon instance. Some updates run in several steps and then take a few minutes. \"Auto update stable\": the device then checks by itself every day at midnight."
         },
         {
             "type": "ExpansionPanel",

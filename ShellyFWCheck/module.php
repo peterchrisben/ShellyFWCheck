@@ -250,8 +250,8 @@ class ShellyFWCheck extends IPSModule
             case 'TestNotify':
                 $ok = $this->Notify($this->T('Shelly firmware'), $this->T('Test: this is what the message for a new update looks like.'));
                 $this->ShowResult($ok ? $this->T('Test message sent.') : ($this->ReadPropertyInteger('NotifyVisu') < 10000
-                    ? $this->T('No visualization selected (under "Check, notification and display") – select one and apply first.')
-                    : $this->T('The test message could not be sent – is a tile visualization selected? See the message log for details.')));
+                    ? $this->T('No visualization selected – select one above and press "Apply changes" first.')
+                    : $this->T('The test message could not be sent – is a tile visualization selected? See the message log for details.')), 'NotifyResult');
                 break;
             case 'Discover':
                 $this->Discover();
@@ -292,13 +292,14 @@ class ShellyFWCheck extends IPSModule
             'Overview'      => ['caption' => $this->OverviewText()],
             'Devices'       => ['values' => $this->ConfigRows($rows)],
             'History'       => ['values' => $this->HistoryRows()],
-            'PanelHistory'  => ['caption' => $this->T('Update history (%d)', count($this->HistoryRows()))],
+            'PanelHistory'  => ['caption' => $this->HistoryTitle()],
             'Status'        => ['values' => $this->StatusRows($rows)],
-            'PanelDevices'  => ['caption' => $this->T('Manage devices (%d)', count($rows)), 'expanded' => count($rows) === 0],
-            'PanelSettings' => ['caption' => $this->T('Check, notification and display (%s)', $this->SettingsSummary())],
-            'PanelUpdates'  => ['caption' => $this->ReadPropertyBoolean('ContinueUpdates') ? $this->T('Updates (follow-up updates on)') : $this->T('Updates (follow-up updates off)')],
+            'PanelDevices'  => ['caption' => $this->DevicesTitle($rows), 'expanded' => count($rows) === 0],
+            'PanelSettings' => ['caption' => $this->T('Check and display – %s', $this->SettingsSummary())],
+            'PanelUpdates'  => ['caption' => $this->ReadPropertyBoolean('ContinueUpdates') ? $this->T('Updates – follow-up updates on') : $this->T('Updates – follow-up updates off')],
+            'PanelNotify'   => ['caption' => $this->NotifyTitle()],
             'PanelPassword' => ['expanded' => $noSetup,
-                'caption' => $this->ReadPropertyString('MasterPassword') !== '' ? $this->T('Password (master password set)') : $this->T('Password')],
+                'caption' => $this->ReadPropertyString('MasterPassword') !== '' ? $this->T('Password – master password set') : $this->T('Password – no master password')],
             'BuildInfo'     => ['caption' => $this->BuildText()],
             'Result'        => ['caption' => $this->TakePendingResult()]
         ];
@@ -1268,14 +1269,14 @@ class ShellyFWCheck extends IPSModule
         }
         if (count($own) > 0) {
             $this->ShowResult($this->T('Searching … (own network %s%s – %d addresses, takes a few seconds)', $ownText,
-                count($ranges) > 0 ? ' ' . $this->T('and %d further ranges', count($ranges)) : '', $addresses));
+                count($ranges) > 0 ? ' ' . $this->T('and %d further ranges', count($ranges)) : '', $addresses), 'SearchResult');
         } else {
-            $this->ShowResult(count($ranges) > 0 ? $this->T('Searching … (own network and %d further ranges with %d addresses)', count($ranges), $addresses) : $this->T('Searching … (own network)'));
+            $this->ShowResult(count($ranges) > 0 ? $this->T('Searching … (own network and %d further ranges with %d addresses)', count($ranges), $addresses) : $this->T('Searching … (own network)'), 'SearchResult');
         }
         $mdns = $this->QueryMdns();
         if ($mdns === null && count($all) === 0) {
             $this->ShowResult($this->T('Searching the own network needs the Symcon instance "DNS-SD Control" – it was not found. Please add devices by hand or enter an address range under "Manage devices".')
-                . ($rangeErrors !== '' ? ' ' . $rangeErrors : ''));
+                . ($rangeErrors !== '' ? ' ' . $rangeErrors : ''), 'SearchResult');
             return 0;
         }
         // Jede Adresse direkt fragen: Die Netzwerksuche (mDNS) liefert auch veraltete Einträge, mehrere Namen
@@ -1335,7 +1336,7 @@ class ShellyFWCheck extends IPSModule
             $this->UpdateFormField('Devices', 'values', json_encode($list));
             $this->UpdateFormField('PanelDevices', 'expanded', true);
             $text = $this->T('%d Shelly(s) found on the network: %d new', count($devices), $new) . ($moved > 0 ? ', ' . $this->T('%d with a new IP address', $moved) : '')
-                . ' – ' . $this->T('marked blue under "Manage devices" above. Now press "Apply changes".');
+                . ' – ' . $this->T('marked blue in the list below. Now press "Apply changes".');
         } else {
             $text = $this->T('%d Shelly(s) found on the network – all of them are already in the list.', count($devices));
         }
@@ -1348,7 +1349,7 @@ class ShellyFWCheck extends IPSModule
             // eigenes Netz nicht ermittelbar: Netzwerksuche findet nicht immer alle
             $text .= ' ' . $this->T('A device is missing? Enter your own network as an address range under "Manage devices" – then every address is asked directly.');
         }
-        $this->ShowResult($text . ($rangeErrors !== '' ? ' ' . $rangeErrors : ''));
+        $this->ShowResult($text . ($rangeErrors !== '' ? ' ' . $rangeErrors : ''), 'SearchResult');
         return $new;
     }
 
@@ -1515,7 +1516,7 @@ class ShellyFWCheck extends IPSModule
         $history = array_merge($entries, is_array($history) ? $history : []);   // neueste zuerst
         $this->WriteAttributeString('History', json_encode(array_slice($history, 0, self::HISTORY_MAX)));
         $this->UpdateFormField('History', 'values', json_encode($this->HistoryRows()));
-        $this->UpdateFormField('PanelHistory', 'caption', $this->T('Update history (%d)', count($this->HistoryRows())));
+        $this->UpdateFormField('PanelHistory', 'caption', $this->HistoryTitle());
     }
 
     private function HistoryRows(): array
@@ -2743,7 +2744,7 @@ class ShellyFWCheck extends IPSModule
     {
         $c = $this->Counts();
         if ($c['total'] === 0) {
-            return $this->T('No devices yet – that is why "Instance is inactive" is shown above. Press "Search devices on the network" below (or add them by hand under "Manage devices"), then "Apply changes" – after that the instance is active.');
+            return $this->T('No devices yet – that is why "Instance is inactive" is shown above. Open "Manage devices" and press "Search devices on the network" (or add them by hand there), then "Apply changes" – after that the instance is active.');
         }
         $last = $this->ReadAttributeInteger('LastCheck');
         $parts = ['● ' . $this->T('%d devices', $c['total'])];
@@ -2825,17 +2826,53 @@ class ShellyFWCheck extends IPSModule
         $this->UpdateFormField('Status', 'values', json_encode($this->StatusRows($this->DeviceRows())));
     }
 
-    private function ShowResult(string $text): void
+    /**
+     * Rückmeldung im Formular: immer in der Zeile über der Übersicht, zusätzlich im Feld direkt beim Knopf,
+     * wenn der in einem Abschnitt der Einstellungen sitzt ('SearchResult' bei der Suche, 'NotifyResult' bei der Test-Nachricht).
+     */
+    private function ShowResult(string $text, string $also = ''): void
     {
-        $this->UpdateFormField('Result', 'caption', date('H:i:s') . '  ' . $text);
+        $line = date('H:i:s') . '  ' . $text;
+        $this->UpdateFormField('Result', 'caption', $line);
+        if ($also !== '') {
+            $this->UpdateFormField($also, 'caption', $line);
+        }
+    }
+
+    /** Titel der Abschnitte: Name – aktueller Stand, damit man zugeklappt sieht, was eingestellt ist. */
+    private function DevicesTitle(array $rows): string
+    {
+        if (count($rows) === 0) {
+            return $this->T('Manage devices – no devices yet');
+        }
+        if (count($rows) === 1) {
+            return $this->T('Manage devices – 1 device');
+        }
+        $battery = count(array_filter($rows, fn (array $row): bool => (bool) $row['Battery']));
+        return $battery > 0
+            ? $this->T('Manage devices – %d devices, %d of them battery', count($rows), $battery)
+            : $this->T('Manage devices – %d devices', count($rows));
+    }
+
+    private function HistoryTitle(): string
+    {
+        $n = count($this->HistoryRows());
+        return $n === 1 ? $this->T('Update history – 1 entry') : $this->T('Update history – %d entries', $n);
+    }
+
+    private function NotifyTitle(): string
+    {
+        $visu = $this->ReadPropertyInteger('NotifyVisu');
+        if ($visu < 10000) {
+            return $this->T('Push message – off');
+        }
+        return IPS_InstanceExists($visu) ? $this->T('Push message – on (%s)', IPS_GetName($visu)) : $this->T('Push message – on');
     }
 
     private function SettingsSummary(): string
     {
         $hours = max(0, $this->ReadPropertyInteger('CheckInterval'));
-        $parts = [$hours === 0 ? $this->T('no automatic check') : ($hours === 24 ? $this->T('daily') : $this->T('every %d hours', $hours))];
-        $parts[] = $this->ReadPropertyInteger('NotifyVisu') >= 10000 ? $this->T('push message on') : $this->T('push message off');
-        return implode(', ', $parts);
+        return $hours === 0 ? $this->T('no automatic check') : ($hours === 24 ? $this->T('daily') : $this->T('every %d hours', $hours));
     }
 
     private function FillForm(array &$items, array $fill): void

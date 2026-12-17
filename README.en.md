@@ -4,7 +4,7 @@
 
 Firmware overview and updates for Shelly devices in Symcon: **one instance shows the installed and the available firmware of all your Shellys** and starts updates at the push of a button – for a single device, a selection or all of them. Everything runs locally via the devices themselves, without the Shelly app and without a cloud account.
 
-Current version: 1.0 (Build 42)
+Current version: 1.0 (Build 43)
 
 **Checking changes nothing. Updates only start when you press a button and confirm, never on their own.**
 
@@ -23,7 +23,7 @@ Current version: 1.0 (Build 42)
 
 1. Add an instance → **Shelly Firmware-Check**.
 2. If the devices are password protected: enter the **master password** under **Password**.
-3. Press **Search devices on the network** – Shellys that were found appear marked blue under **Manage devices**. Devices that are not found (other network/VLAN) can be added there with "Add" and their IP address.
+3. Expand **Manage devices** and press **Search devices on the network** there – Shellys that were found appear marked blue in the list below. Devices that are not found (other network/VLAN) can be added there with "Add" and their IP address.
 4. **Apply changes**. Shortly afterwards the name, model, installed and available version are shown in the **Overview** below.
 
 As long as no device is entered, Symcon shows "Instance is inactive" – that is normal.
@@ -36,7 +36,7 @@ As long as no device is entered, Symcon shows "Instance is inactive" – that is
 
 **Wake signal:** so that the module catches the right moment, select a variable in the column "Wake signal" that is written whenever the device wakes up – e.g. the temperature from the Shelly module (MQTT). When it is updated, the module queries only this device right away.
 
-**Update for a sleeping device:** tick it and press "Update selected" (or "Start all updates"). The update is **scheduled** and starts by itself when the device next wakes up – even if the module does not yet know whether there is an update: when the device wakes up it asks for an update and starts one that exists right away – this also works for a device just added by hand that has never been awake ("Start all updates" only includes devices with a known update); it is confirmed on the wake-up after that. Without a wake signal this only works if the device happens to be awake during a check. Scheduled devices are shown in blue with their tick set in the overview. **Cancel:** remove the tick – the scheduled update is cancelled right away, "Apply changes" is not needed for this. Removing the tick "Battery" in the device list also discards the scheduled update.
+**Update for a sleeping device:** tick it and press "Update" below the list (or "Start all updates" above). The update is **scheduled** and starts by itself when the device next wakes up – even if the module does not yet know whether there is an update: when the device wakes up it asks for an update and starts one that exists right away – this also works for a device just added by hand that has never been awake ("Start all updates" only includes devices with a known update); it is confirmed on the wake-up after that. Without a wake signal this only works if the device happens to be awake during a check. Scheduled devices are shown in blue with their tick set in the overview. **Cancel:** remove the tick – the scheduled update is cancelled right away, "Apply changes" is not needed for this. Removing the tick "Battery" in the device list also discards the scheduled update.
 
 **Tip for several devices:** first schedule all of them, then – if you do not want to wait – wake the devices one after another by button, ideally a few seconds apart. If several devices wake up shortly after each other, the module handles them in turn. Only during the big check of all devices ("Check now" or the automatic check, takes about half a minute) a device can be missed; it then stays scheduled and is handled when it next wakes up.
 
@@ -49,7 +49,7 @@ If a device has a different password: under "Manage devices" tick **Own PW** in 
   - **Rename the Symcon instance** – the linked instance gets the same name. Only visible if an instance is linked.
 - **Link Symcon instance** (expand) – select the device's instance in Symcon (e.g. from a Shelly module), jump to it with **Open**. **"Take over the name of the instance"** puts its name into the field above; with "Rename the Shelly" it then goes into the device. Linking alone does not change any name. The overview shows the linked instance in the **"Instance"** column; a click on it sets the button **"Open linked instance"** below the list to that instance – the button then jumps straight to it. Otherwise the module only reads the instance and registers it as a reference.
 
-**"Done" messages:** "Updated (from …)" and "name changed" stay in the overview **permanently** by default (until the next update of the device). If you do not want that, set under "Check, notification and display": **Show "done" messages for** 1 hour / 1 day / 1 week / permanently – after that time they disappear by themselves. To clear them right away use the row below the overview: **Clear "done" messages → "Selected"** (ticked devices) or **"All"**. The update history keeps everything.
+**"Done" messages:** "Updated (from …)" and "name changed" stay in the overview **permanently** by default (until the next update of the device). If you do not want that, set under "Check and display": **Show "done" messages for** 1 hour / 1 day / 1 week / permanently – after that time they disappear by themselves. To clear them right away use the buttons below the overview: **"Clear "done""** (ticked devices) or **"Clear all "done" messages"**. The update history keeps everything.
 
 Emptying the field and applying discards a module-only name or a scheduled name – the name from the Shelly applies again. Names that are only set in the Shelly app are stored in the cloud and are not visible to the module.
 
@@ -57,12 +57,14 @@ Order of display: name only in the module before name in the Shelly. Name only i
 
 ## Operation
 
+Above the overview are the buttons for all devices, below the list those for the ticked ones ("For the ticked devices: …"). The search sits in the section "Manage devices", the test message in the section "Push message". When collapsed, the section titles show the current state, e.g. "Manage devices – 19 devices, 4 of them battery".
+
 | Button | What happens |
 |---|---|
 | Check now | queries all active devices |
-| Search devices on the network | searches for Shellys via mDNS, in the own network and in the further address ranges; new devices and changed IP addresses are entered under "Manage devices" (effective after "Apply changes") |
-| Update selected | starts the updates for all devices ticked in the "Select" column of the overview (only devices with an available update are started) |
 | Start all updates | starts all available updates one after another, with a pause in between (default 20 seconds) |
+| Update (below the list) | starts the updates for all devices ticked in the "Select" column of the overview (only devices with an available update are started) |
+| Search devices on the network (in "Manage devices") | searches for Shellys via mDNS, in the own network and in the further address ranges; new devices and changed IP addresses are entered in the list below (effective after "Apply changes") |
 
 After an update has been started, the module asks every minute until the device reports the new version ("Updated"). Some updates run in several steps inside the device: after the first trigger the device restarts but still reports the old version. The module recognises this intermediate step and triggers the update again by itself after about a minute (status "Step 2"). If the version stays unchanged for 15 minutes, the device is released again ("Update available – not confirmed …") and can be started once more. If the device completes the update by itself later, the next check shows "Up to date".
 
@@ -74,11 +76,11 @@ The column **Password** shows whether the web interface of the device is protect
 
 The column **Auto update** shows whether automatic updating is switched on in the device itself (Off / Stable / Beta). This is a schedule inside the device; if it is on, the device updates itself, independently of this module.
 
-To change it: tick the devices and press **Off** or **Stable (daily at midnight)** in the row "Auto update in the device for the selected ones". The module removes all existing update schedules of the device (including disabled leftovers) and, for "Stable", creates exactly one new schedule with the same structure the Shelly web interface uses. Other schedules (e.g. switching times) are not touched. Beta can only be switched on by script.
+To change it: tick the devices and press **Auto update off** or **Auto update stable** (daily at midnight) below the list. The module removes all existing update schedules of the device (including disabled leftovers) and, for "Stable", creates exactly one new schedule with the same structure the Shelly web interface uses. Other schedules (e.g. switching times) are not touched. Beta can only be switched on by script.
 
-**Follow-up updates:** if a device offers the next update after an update started by the module (e.g. 2.0.0 → 2.0.3 → 2.2.0), the module continues by itself until the latest version is installed (at most five follow-up updates). Some devices only offer the next update a few minutes after restarting – so after every update the module keeps looking every minute for 15 minutes. Can be switched off under "Updates". Updates that have not been started at all ("Update available") are never started by the module on its own – use "Update selected" or "Start all updates".
+**Follow-up updates:** if a device offers the next update after an update started by the module (e.g. 2.0.0 → 2.0.3 → 2.2.0), the module continues by itself until the latest version is installed (at most five follow-up updates). Some devices only offer the next update a few minutes after restarting – so after every update the module keeps looking every minute for 15 minutes. Can be switched off under "Updates". Updates that have not been started at all ("Update available") are never started by the module on its own – use "Update" (below the list) or "Start all updates".
 
-**Push message:** under "Check, notification and display" you can select a tile visualization. When a check finds a new update, it receives a message ("Update available: name (version)"), only once per update. Without a selection there is no message. "Send test message" lets you try it out.
+**Push message:** in the section "Push message" (the last section of the settings) you can select a tile visualization. When a check finds a new update, it receives a message ("Update available: name (version)"), only once per update. Without a selection there is no message. "Send test message" right next to it lets you try it out (it goes to the saved visualization).
 
 **Update history:** at the very bottom of the form you find the last 50 version changes with time, device, old and new version and what triggered them (module, follow-up update or "not via the module" for auto update, web interface, app or Shelly itself). The installed version of the module is shown at the very bottom of the form.
 
